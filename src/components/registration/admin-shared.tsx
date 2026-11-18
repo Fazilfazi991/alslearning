@@ -4,7 +4,8 @@ export const statusLabels: Record<string, string> = { pending: "Pending", ready_
 export function setupStatus(status?: string | null) {
   switch (status) {
     case "not_sent": return "Setup link not sent";
-    case "failed": return "Setup email outcome unconfirmed";
+    case "failed": return "Setup email was not dispatched";
+    case "unknown": return "Setup email outcome uncertain — contact admissions support";
     case "sending": return "Setup email outcome pending or unconfirmed";
     case "sent": return "Setup email requested; delivery not confirmed";
     case "not_required": return "Existing student account";

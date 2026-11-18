@@ -36,12 +36,30 @@ describe("registration invitation recovery", () => {
     expect(await sendRegistrationInvitation("registration", "student", "student@example.test")).toBe("deferred");
     expect(mock.inviteUserByEmail).not.toHaveBeenCalled();
     expect(mock.resetPasswordForEmail).not.toHaveBeenCalled();
-    expect(mock.rpc.mock.calls.some(([name]) => name === "claim_registration_invitation")).toBe(false);
+    expect(mock.rpc.mock.calls.some(([name]) => name === "claim_registration_invitation_v2")).toBe(false);
   });
   it("invites an unconfirmed approved identity", async () => {
     mock.getUserById.mockResolvedValue({ data: { user: { id: "student", email: "student@example.test", email_confirmed_at: null } }, error: null });
     expect(await sendRegistrationInvitation("registration", "student", "student@example.test")).toBe("sent");
     expect(mock.inviteUserByEmail).toHaveBeenCalledOnce();
+    expect(mock.resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+  it("quarantines a lost response after dispatch instead of recording a retryable failure", async () => {
+    mock.getUserById.mockResolvedValue({ data: { user: { id: "student", email: "student@example.test", email_confirmed_at: null } }, error: null });
+    mock.inviteUserByEmail.mockRejectedValueOnce(new Error("provider response lost"));
+    expect(await sendRegistrationInvitation("registration", "student", "student@example.test")).toBe("unknown");
+    const completion = mock.rpc.mock.calls.find(([name]) => name === "complete_registration_invitation_v2");
+    expect(completion?.[1].p_succeeded).toBeNull();
+  });
+  it("does not dispatch when the database refuses an invitation claim", async () => {
+    mock.rpc.mockImplementation(async name => ({ data: name === "claim_registration_invitation_v2" ? false : true, error: null }));
+    expect(await sendRegistrationInvitation("registration", "student", "student@example.test")).toBe("deferred");
+    expect(mock.inviteUserByEmail).not.toHaveBeenCalled();
+  });
+  it("does not dispatch against an older database lacking the safety interface", async () => {
+    mock.rpc.mockImplementation(async name => name === "registration_invitation_safety_ready" ? { data: null, error: { code: "PGRST202" } } : { data: true, error: null });
+    expect(await sendRegistrationInvitation("registration", "student", "student@example.test")).toBe("failed");
+    expect(mock.inviteUserByEmail).not.toHaveBeenCalled();
     expect(mock.resetPasswordForEmail).not.toHaveBeenCalled();
   });
   it("does not send recovery unless separately enabled", async () => {

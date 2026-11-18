@@ -1,2 +1,11 @@
 # Preserve PDF fixture bytes and cross-reference offsets on Windows.
 *.pdf binary
+
+# Keep the reviewed local integration migration bytes reproducible across checkouts.
+supabase/migrations/20261109131213_inactive_session_rls_guard.sql text eol=crlf
+supabase/migrations/20261109144426_active_account_auth_hook.sql text eol=crlf
+supabase/migrations/20261109181310_coordinated_account_status.sql text eol=crlf
+supabase/migrations/20261110005655_focused_live_class_definer_guards.sql text eol=crlf
+supabase/migrations/20261113062257_registration_setup_atomic_claim_status.sql text eol=lf
+supabase/migrations/20261117053806_registration_program_interests.sql text eol=lf
+supabase/migrations/20261117064232_registration_invitation_uncertain_outcomes.sql text eol=lf

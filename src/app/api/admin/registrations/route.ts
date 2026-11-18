@@ -17,7 +17,7 @@ async function readyApplications(db: SupabaseClient, q: string, page: number) {
   // Bound work and fail closed instead of returning a silently incomplete count.
   const maximumCandidates = 3000;
   for (let offset = 0; offset <= maximumCandidates; offset += chunkSize) {
-    let query = db.from("student_registrations").select("id,full_name,email,phone,qualification,institution,program_id,status,consent_at,created_at,student_id,programs(id,name,status)").eq("status", "pending");
+    let query = db.from("student_registrations").select("id,full_name,email,phone,qualification,institution,program_id,status,consent_at,created_at,student_id,programs:programs!student_registrations_program_id_fkey(id,name,status)").eq("status", "pending");
     if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
     const result = await query.order("created_at", { ascending: false }).order("id").range(offset, offset + chunkSize - 1);
     if (result.error || !result.data) throw Error("Readiness could not be evaluated");
@@ -67,8 +67,8 @@ export async function GET(request: Request) {
     const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? Math.min(rawPage, 100000) : 1;
     const q = (params.get("q") || "").trim().slice(0, 120).replace(/[^\p{L}\p{N}@+ .-]/gu, "");
     if (status === "ready_for_approval") return NextResponse.json(await readyApplications(session.db!, q, page), { headers });
-    let query = session.db!.from("student_registrations").select("id,full_name,email,phone,program_id,status,created_at,student_id,invitation_status,programs(id,name)", { count: "exact" });
-    if (status === "setup_pending") query = query.eq("status", "approved").in("invitation_status", ["not_sent", "failed", "sending"]);
+    let query = session.db!.from("student_registrations").select("id,full_name,email,phone,program_id,status,created_at,student_id,invitation_status,programs:programs!student_registrations_program_id_fkey(id,name)", { count: "exact" });
+    if (status === "setup_pending") query = query.eq("status", "approved").in("invitation_status", ["not_sent", "failed", "sending", "unknown"]);
     else if (status) query = query.eq("status", status);
     if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
     const result = await query.order("created_at", { ascending: false }).order("id").range((page - 1) * 20, page * 20 - 1);

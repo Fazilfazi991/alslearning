@@ -14,7 +14,7 @@ export async function GET(_request: Request, context: Context) {
     if (!validAccountId(id)) return NextResponse.json({ error: "Application not found." }, { status: 404, headers });
     const db = session.db!;
     const [application, events, programs] = await Promise.all([
-      db.from("student_registrations").select("*,programs(id,name,status)").eq("id", id).maybeSingle(),
+      db.from("student_registrations").select("*,programs:programs!student_registrations_program_id_fkey(id,name,status),student_registration_program_interests(program_id,programs:programs!student_registration_program_interests_program_id_fkey(id,name,status))").eq("id", id).maybeSingle(),
       db.from("student_registration_events").select("id,kind,details,created_at,actor_id").eq("registration_id", id).order("created_at", { ascending: false }),
       db.from("programs").select("id,name,status").order("name"),
     ]);

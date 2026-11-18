@@ -60,6 +60,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   if (!isSameOriginRequest(request)) return failure("Invalid request.", 403);
+  let passwordChanged = false;
   try {
     const session = await adminSession();
     if (session.response) return session.response;
@@ -73,18 +74,21 @@ export async function PATCH(request: Request) {
     if (body.is_active !== undefined && typeof body.is_active !== "boolean") return failure("Choose a valid account status.", 400);
     if (body.password !== undefined && !validAccountPassword(body.password)) return failure(passwordHelp, 400);
     if (Object.keys(body).length === 1) return failure("No changes supplied.", 400);
-    const root = createAuthAdminClient();
     if (body.password !== undefined) {
+      const root = createAuthAdminClient();
       const changed = await root.auth.admin.updateUserById(body.id, { password: body.password as string });
       if (changed.error) return failure("The password could not be reset. Please retry.", 503);
+      passwordChanged = true;
     }
-    const values: { full_name?: string; is_active?: boolean } = {};
+    const values: { full_name?: string } = {};
     if (typeof body.full_name === "string") values.full_name = body.full_name.trim();
-    if (typeof body.is_active === "boolean") values.is_active = body.is_active;
-    if (Object.keys(values).length) {
+    if (typeof body.is_active === "boolean") {
+      const updated = await session.db!.rpc("admin_update_managed_profile", { target: body.id, expected_role: current.data.role, desired: body.is_active, changes: values });
+      if (updated.error || !updated.data) return failure(passwordChanged ? "Password changed, but account details could not be confirmed. Review the account before retrying." : "Account details could not be confirmed. Review the account before retrying.", 503);
+    } else if (Object.keys(values).length) {
       const updated = await session.db!.from("profiles").update(values).eq("id", body.id).select("id,role,full_name,email,is_active").single();
-      if (updated.error || !updated.data) return failure("Account details could not be saved. Please retry.", 503);
+      if (updated.error || !updated.data) return failure(passwordChanged ? "Password changed, but account details could not be confirmed. Review the account before retrying." : "Account details could not be confirmed. Review the account before retrying.", 503);
     }
     return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
-  } catch { return failure("Account changes could not be saved. Please retry.", 503); }
+  } catch { return failure(passwordChanged ? "Password changed, but account details could not be confirmed. Review the account before retrying." : "Account changes could not be saved. Please retry.", 503); }
 }

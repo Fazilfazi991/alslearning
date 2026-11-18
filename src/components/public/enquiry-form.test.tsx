@@ -68,3 +68,14 @@ it("requires a program before advancing", async () => {
   expect(text(renderer.root)).toContain("Choose an available program to continue.");
   expect(renderer.root.findByType("fieldset").props.id).toBe("program-options");
 });
+
+it.each([
+  [true, "We couldn’t load programs."],
+  [false, "There are no active programs available for enquiries right now."],
+])("distinguishes a catalogue failure from an empty catalogue", async (unavailable, message) => {
+  await act(async () => { renderer = create(<EnquiryForm programs={[]} unavailable={unavailable} />, { createNodeMock: () => ({ focus: vi.fn() }) }); });
+  await act(async () => { input("enquiry-name").props.onChange({ target: { value: "Test Student" } }); });
+  await act(async () => { await submit(); });
+  expect(text(renderer.root)).toContain(message);
+  expect(button("Next").props.disabled).toBe(true);
+});

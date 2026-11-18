@@ -12,7 +12,18 @@ export function enquiryService() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 export async function getPublicEnquiryPrograms(): Promise<EnquiryProgram[]> {
-  const result = await enquiryService().from("programs").select("id,name,description").eq("status", "active").order("display_order").order("name");
-  if (result.error) throw new Error("Course information is currently unavailable.");
+  let service: ReturnType<typeof enquiryService>;
+  try { service = enquiryService(); }
+  catch {
+    console.error("[program-catalog] Supabase server configuration is missing or invalid");
+    throw new Error("Course information is currently unavailable.");
+  }
+  const result = await service.from("programs").select("id,name,description").eq("status", "active").order("display_order").order("name");
+  if (result.error) {
+    // Do not log provider messages, URLs, or credentials. The code helps an
+    // operator distinguish permissions/schema errors from an empty catalogue.
+    console.error("[program-catalog] Supabase query failed", { code: result.error.code || "unknown" });
+    throw new Error("Course information is currently unavailable.");
+  }
   return result.data;
 }

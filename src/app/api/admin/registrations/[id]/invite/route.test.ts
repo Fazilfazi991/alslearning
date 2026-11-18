@@ -13,3 +13,10 @@ it("never resets or invites a linked existing student", async () => {
   expect(response.status).toBe(409);
   expect(state.invite).not.toHaveBeenCalled();
 });
+it.each(["unknown", "sending"])("does not retry an invitation with %s outcome", async invitation_status => {
+  const record = { status: "approved", student_id: "student", email: "student@example.test", invitation_status };
+  state.admin.mockResolvedValue({ db: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: record, error: null }) }) }) }) } });
+  const response = await POST(new Request("https://als.example", { method: "POST" }), { params: Promise.resolve({ id }) });
+  expect(response.status).toBe(409);
+  expect(state.invite).not.toHaveBeenCalled();
+});

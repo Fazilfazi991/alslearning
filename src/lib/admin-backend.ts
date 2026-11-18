@@ -110,11 +110,9 @@ export async function saveEnrollment(value: Record<string, unknown>) {
   if (!data) throw new Error("Enrollment changes could not be confirmed.");
 }
 export async function setFacultyActive(id: string, is_active: boolean) {
-  const { error } = await createClient()
-    .from("profiles")
-    .update({ is_active })
-    .eq("id", id);
+  const { error, data } = await createClient().rpc("admin_update_managed_profile", { target: id, expected_role: "teacher", desired: is_active, changes: {} });
   fail(error);
+  if (!data) throw new Error("Account status could not be confirmed.");
 }
 export async function saveFacultyAssignment(value: Record<string, unknown>) {
   const { error } = await createClient()

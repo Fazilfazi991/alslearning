@@ -7,4 +7,10 @@ describe("registration application validation", () => {
   it("rejects missing required fields and consent", () => { const r = validateRegistration({ ...valid, fullName: "", email: "wrong", phone: "123", qualification: "", institution: "", programId: "bad", consent: false }); expect(Object.keys(r.errors)).toEqual(["fullName", "email", "phone", "qualification", "institution", "programId", "consent"]); expect(r.value).toBeNull(); });
   it("rejects forged or malformed optional inputs and unsupported fields", () => { const r = validateRegistration({ ...valid, preferredBatchId: {}, notes: [], role: "admin" }); expect(r.errors).toMatchObject({ form: expect.any(String), preferredBatchId: expect.any(String), notes: expect.any(String) }); });
   it("rejects oversized details and invalid request keys", () => { const r = validateRegistration({ ...valid, fullName: "x".repeat(121), qualification: "x".repeat(161), institution: "x".repeat(201), notes: "x".repeat(2001), requestId: "bad" }); expect(Object.keys(r.errors)).toEqual(["fullName", "qualification", "institution", "notes", "requestId"]); });
+  it("accepts multiple unique program IDs and rejects duplicates and empty selections", () => {
+    const other = "c3548351-7268-4d05-87f8-f5804d333b5d";
+    expect(validateRegistration({ ...valid, programIds: [other, valid.programId] }).value?.programIds).toEqual([valid.programId, other]);
+    expect(validateRegistration({ ...valid, programIds: [other, other] }).errors.programId).toBeTruthy();
+    expect(validateRegistration({ ...valid, programIds: [] }).errors.programId).toBeTruthy();
+  });
 });

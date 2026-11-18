@@ -19,7 +19,8 @@ describe("registration endpoint", () => {
     rpc.mockResolvedValue({ data: { accepted: true }, error: null });
     const response = await POST(request(body));
     expect(response.status).toBe(200); expect(await response.json()).toEqual({ success: true });
-    expect(rpc.mock.calls[0][0]).toBe("submit_student_registration");
+    expect(rpc.mock.calls[0][0]).toBe("submit_student_registration_interests");
+    expect(rpc.mock.calls[0][1].p_program_ids).toEqual([body.programId]);
     expect(rpc.mock.calls[0][1].p_consent).toBe(true);
     expect(rpc.mock.calls[0][1].p_link_hash).toBeNull();
     expect(rpc.mock.calls[0][1].p_ip_hash).toMatch(/^[a-f0-9]{64}$/);

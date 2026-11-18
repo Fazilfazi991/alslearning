@@ -45,10 +45,10 @@ export async function POST(request: Request) {
     const identity = rateIdentity(request, secret);
     const respond = (payload: unknown, status: number, extra: Record<string, string> = {}) => NextResponse.json(payload, { status, headers: { "Cache-Control": "no-store", ...extra, ...(identity.cookie ? { "Set-Cookie": identity.cookie } : {}) } });
     const hash = (kind: string, input: string) => createHmac("sha256", secret).update(`als-registration-${kind}:${input}`).digest("hex");
-    const result = await enquiryService().rpc("submit_student_registration", {
+    const result = await enquiryService().rpc("submit_student_registration_interests", {
       p_full_name: value.fullName, p_email: value.email, p_phone: value.phone,
       p_qualification: value.qualification, p_institution: value.institution,
-      p_program_id: value.programId, p_preferred_batch_id: value.preferredBatchId,
+      p_program_ids: value.programIds, p_preferred_batch_id: value.preferredBatchId,
       p_notes: value.notes, p_consent: value.consent, p_request_id: value.requestId, p_ip_hash: identity.hash,
       p_link_hash: typeof linkToken === "string" ? createHash("sha256").update(linkToken).digest("hex") : null,
       p_phone_hash: hash("phone", value.phone), p_email_hash: hash("email", value.email),
