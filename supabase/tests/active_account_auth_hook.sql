@@ -3,9 +3,12 @@ insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data)
 values('00000000-0000-4000-8000-000000019951','qa-token-hook@example.test',
   '{"role":"teacher"}'::jsonb,'{"full_name":"QA Token Hook"}'::jsonb),
  ('00000000-0000-4000-8000-000000019955','qa-token-other@example.test',
-  '{"role":"student"}'::jsonb,'{"full_name":"QA Token Other"}'::jsonb);
+  '{"role":"student"}'::jsonb,'{"full_name":"QA Token Other"}'::jsonb),
+ ('00000000-0000-4000-8000-000000019957','qa-token-admin@example.test',
+  '{"role":"admin"}'::jsonb,'{"full_name":"QA Token Admin"}'::jsonb);
 insert into auth.sessions(id,user_id,created_at)
-values('00000000-0000-4000-8000-000000019952','00000000-0000-4000-8000-000000019951',clock_timestamp());
+values('00000000-0000-4000-8000-000000019952','00000000-0000-4000-8000-000000019951',clock_timestamp()),
+ ('00000000-0000-4000-8000-000000019958','00000000-0000-4000-8000-000000019957',clock_timestamp());
 do $$ declare event jsonb; result jsonb; begin
   event := '{"user_id":"00000000-0000-4000-8000-000000019951","claims":{"sub":"00000000-0000-4000-8000-000000019951","session_id":"00000000-0000-4000-8000-000000019952","role":"authenticated","custom":"unchanged"}}'::jsonb;
   result := public.als_active_account_auth_hook(event);
@@ -23,14 +26,19 @@ do $$ declare event jsonb; result jsonb; begin
     raise exception 'Auth service cannot invoke hook';
   end if;
 end $$;
-update public.profiles set is_active=false where id='00000000-0000-4000-8000-000000019951';
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000019957","role":"authenticated","session_id":"00000000-0000-4000-8000-000000019958"}',true);
+set local role authenticated;
+select public.admin_update_managed_profile('00000000-0000-4000-8000-000000019951',false,'teacher','{}'::jsonb);
+reset role;
 insert into auth.sessions(id,user_id,created_at)
 values('00000000-0000-4000-8000-000000019953','00000000-0000-4000-8000-000000019951',clock_timestamp());
 do $$ declare result jsonb; begin
-  result := public.als_active_account_auth_hook('{"user_id":"00000000-0000-4000-8000-000000019951","claims":{"sub":"00000000-0000-4000-8000-000000019951"}}');
+  result := public.als_active_account_auth_hook('{"user_id":"00000000-0000-4000-8000-000000019951","claims":{"sub":"00000000-0000-4000-8000-000000019951","session_id":"00000000-0000-4000-8000-000000019953"}}');
   if (result->'error'->>'http_code')::int <> 403 then raise exception 'Inactive profile was accepted'; end if;
 end $$;
-update public.profiles set is_active=true where id='00000000-0000-4000-8000-000000019951';
+set local role authenticated;
+select public.admin_update_managed_profile('00000000-0000-4000-8000-000000019951',true,'teacher','{}'::jsonb);
+reset role;
 insert into auth.sessions(id,user_id,created_at)
 values('00000000-0000-4000-8000-000000019954','00000000-0000-4000-8000-000000019951',clock_timestamp());
 insert into auth.sessions(id,user_id,created_at)

@@ -40,7 +40,11 @@ do $$ begin
 end $$;
 reset role;
 update auth.users set banned_until=null where id='00000000-0000-4000-8000-000000019991';
-update public.profiles set is_active=false where id='00000000-0000-4000-8000-000000019991';
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000019996","role":"authenticated","session_id":"00000000-0000-4000-8000-000000019998"}',true);
+set local role authenticated;
+select public.admin_update_managed_profile('00000000-0000-4000-8000-000000019991',false,'teacher','{}'::jsonb);
+reset role;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000019991","role":"authenticated","session_id":"00000000-0000-4000-8000-000000019993"}',true);
 set local role authenticated;
 do $$ declare changed integer; begin
  begin
@@ -57,7 +61,11 @@ reset role;
 -- A session created while inactive must not revive when activation occurs.
 insert into auth.sessions(id,user_id,created_at)
 values('00000000-0000-4000-8000-000000019995','00000000-0000-4000-8000-000000019991',clock_timestamp());
-update public.profiles set is_active=true where id='00000000-0000-4000-8000-000000019991';
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000019996","role":"authenticated","session_id":"00000000-0000-4000-8000-000000019998"}',true);
+set local role authenticated;
+select public.admin_update_managed_profile('00000000-0000-4000-8000-000000019991',true,'teacher','{}'::jsonb);
+reset role;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000019991","role":"authenticated","session_id":"00000000-0000-4000-8000-000000019993"}',true);
 set local role authenticated;
 do $$ begin
  begin

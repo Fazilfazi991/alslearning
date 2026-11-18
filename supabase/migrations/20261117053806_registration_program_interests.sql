@@ -6,6 +6,10 @@ create table public.student_registration_program_interests (
   primary key (registration_id, program_id)
 );
 alter table public.student_registration_program_interests enable row level security;
+create policy account_session_guard on public.student_registration_program_interests
+  as restrictive for all to authenticated
+  using ((select private.account_session_allowed()))
+  with check ((select private.account_session_allowed()));
 revoke all on public.student_registration_program_interests from public, anon, authenticated;
 grant select on public.student_registration_program_interests to authenticated;
 create policy registration_program_interests_admin_read on public.student_registration_program_interests
