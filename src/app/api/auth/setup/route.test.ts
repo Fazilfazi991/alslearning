@@ -3,9 +3,9 @@ import { randomBytes } from "node:crypto";
 const testPassword = `Aa1!${randomBytes(24).toString("hex")}`;
 
 
-const state = vi.hoisted(() => ({ available: true, currentError: false, currentThrows: false, claimSub: "student-a", userId: "student-a", sessionId: "session-a", grant: "", role: "student", active: true, claimStatus: "claimed", claimOverride: undefined as unknown, update: vi.fn(), signOut: vi.fn(), deleteCookie: vi.fn() }));
-vi.mock("@/lib/registration-setup-availability", () => ({ get registrationPasswordSetupAvailable() { return state.available; } }));
-vi.mock("@/lib/supabase/admin", () => ({ createAuthAdminClient: () => ({ rpc: async (name: string) => name === "claim_registration_setup_with_status" ? { data: state.claimOverride !== undefined ? state.claimOverride : state.userId === "student-a" && state.sessionId === "session-a" ? state.claimStatus === "claimed" ? { status: "claimed", operation_id: "10000000-0000-4000-8000-000000000001" } : { status: state.claimStatus } : { status: "invalid" }, error: null } : { data: "provider_confirmed", error: null } }) }));
+const state = vi.hoisted(() => ({ available: true, local: false, currentError: false, currentThrows: false, claimSub: "student-a", userId: "student-a", sessionId: "session-a", grant: "", role: "student", active: true, claimStatus: "claimed", claimOverride: undefined as unknown, update: vi.fn(), signOut: vi.fn(), deleteCookie: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/registration-setup-availability", () => ({ get registrationPasswordSetupAvailable() { return state.available; }, localRegistrationAcceptanceEnabled: () => state.local }));
+vi.mock("@/lib/supabase/admin", () => ({ createAuthAdminClient: () => ({ rpc: state.rpc }) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => state.grant ? { value: state.grant } : undefined, delete: state.deleteCookie }) }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({
   auth: {
@@ -23,7 +23,8 @@ function request(password = testPassword) {
 }
 beforeEach(() => {
   vi.stubEnv("REGISTRATION_SETUP_SECRET", randomBytes(32).toString("hex"));
-  state.available = true; state.currentError = false; state.currentThrows = false; state.claimSub = "student-a"; state.userId = "student-a"; state.sessionId = "session-a"; state.role = "student"; state.active = true; state.claimStatus = "claimed"; state.claimOverride = undefined;
+  state.available = true; state.local = false; state.currentError = false; state.currentThrows = false; state.claimSub = "student-a"; state.userId = "student-a"; state.sessionId = "session-a"; state.role = "student"; state.active = true; state.claimStatus = "claimed"; state.claimOverride = undefined;
+  state.rpc.mockReset().mockImplementation(async (name: string) => name === "claim_registration_setup_with_status" ? { data: state.claimOverride !== undefined ? state.claimOverride : state.userId === "student-a" && state.sessionId === "session-a" ? state.claimStatus === "claimed" ? { status: "claimed", operation_id: "10000000-0000-4000-8000-000000000001" } : { status: state.claimStatus } : { status: "invalid" }, error: null } : { data: "provider_confirmed", error: null });
   state.grant = "A".repeat(43);
   state.update.mockReset().mockResolvedValue({ error: null }); state.signOut.mockReset().mockResolvedValue({ error: null }); state.deleteCookie.mockReset();
 });
@@ -87,6 +88,19 @@ describe("registration password setup boundary", () => {
       expect(String(log.mock.calls[0][0])).toContain("registration_password_update_uncertain");
       expect(String(log.mock.calls[0][0])).not.toContain("private provider detail");
     } finally { log.mockRestore(); }
+  });
+  it("quarantines a hosted provider rejection even when the local probe flag is present", async () => {
+    vi.stubEnv("ALS_LOCAL_PROVIDER_REJECTION_QA", "1");
+    state.update.mockResolvedValue({ error: { status: 422, code: "weak_password", message: "private provider detail" } });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const response = await POST(request());
+      expect(response.status).toBe(503);
+      expect(state.update).toHaveBeenCalledOnce();
+      expect(state.rpc).toHaveBeenCalledWith("finish_registration_setup", expect.objectContaining({ p_outcome: "unknown" }));
+      expect(state.rpc).not.toHaveBeenCalledWith("finish_registration_setup", expect.objectContaining({ p_outcome: "provider_rejected" }));
+      expect(state.signOut).toHaveBeenCalledWith({ scope: "local" });
+    } finally { log.mockRestore(); vi.unstubAllEnvs(); }
   });
   it("rejects a verified claims subject that differs from the Auth user", async () => {
     state.claimSub = "student-b";

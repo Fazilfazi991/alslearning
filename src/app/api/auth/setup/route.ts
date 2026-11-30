@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { registrationPasswordSetupAvailable } from "@/lib/registration-setup-availability";
+import { localRegistrationAcceptanceEnabled, registrationPasswordSetupAvailable } from "@/lib/registration-setup-availability";
 import { recordUncertainRegistrationPasswordUpdate, recordUncertainRegistrationRevocation } from "@/lib/registration-security-log";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -46,7 +46,12 @@ export async function POST(request: Request) {
     let probe: Awaited<ReturnType<typeof import("@/lib/registration-local-provider-probe").localRegistrationProviderProbe>> | null = null;
     let updateError: unknown = null;
     try {
-      if (process.env.ALS_LOCAL_PROVIDER_REJECTION_QA === "1") probe = await (await import("@/lib/registration-local-provider-probe")).localRegistrationProviderProbe();
+      // The probe's confirmed-rejection provenance exists only in the
+      // disposable local lab. Hosted provider errors remain uncertain even
+      // if this local QA flag is accidentally present in the environment.
+      if (process.env.ALS_LOCAL_PROVIDER_REJECTION_QA === "1" && localRegistrationAcceptanceEnabled(process.env)) {
+        probe = await (await import("@/lib/registration-local-provider-probe")).localRegistrationProviderProbe();
+      }
       updateError = (await (probe?.db ?? db).auth.updateUser({ password })).error;
     } catch { return await uncertainUpdate(); }
     if (updateError) {
