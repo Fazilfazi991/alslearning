@@ -3,11 +3,11 @@ import { randomBytes } from "node:crypto";
 const testPassword = `Aa1!${randomBytes(24).toString("hex")}`;
 
 
-const state = vi.hoisted(() => ({ available: true, local: false, currentError: false, currentThrows: false, claimSub: "student-a", userId: "student-a", sessionId: "session-a", grant: "", role: "student", active: true, claimStatus: "claimed", claimOverride: undefined as unknown, update: vi.fn(), signOut: vi.fn(), deleteCookie: vi.fn(), rpc: vi.fn() }));
+const state = vi.hoisted(() => ({ available: true, local: false, currentError: false, currentThrows: false, claimSub: "student-a", userId: "student-a", sessionId: "session-a", grant: "", role: "student", active: true, claimStatus: "claimed", claimOverride: undefined as unknown, clientOptions: [] as unknown[], update: vi.fn(), signOut: vi.fn(), deleteCookie: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/registration-setup-availability", () => ({ get registrationPasswordSetupAvailable() { return state.available; }, localRegistrationAcceptanceEnabled: () => state.local }));
 vi.mock("@/lib/supabase/admin", () => ({ createAuthAdminClient: () => ({ rpc: state.rpc }) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => state.grant ? { value: state.grant } : undefined, delete: state.deleteCookie }) }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({
+vi.mock("@/lib/supabase/server", () => ({ createClient: async (options: unknown) => { state.clientOptions.push(options); return ({
   auth: {
     getUser: async () => ({ data: { user: { id: state.userId } }, error: null }),
     getClaims: async () => ({ data: { claims: { sub: state.claimSub, session_id: state.sessionId } }, error: null }),
@@ -15,7 +15,7 @@ vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({
     signOut: state.signOut,
   },
   from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { role: state.role, is_active: state.active }, error: null }), maybeSingle: async () => { if (state.currentThrows) throw new Error("network failure"); return state.currentError ? ({ data: null, error: { message: "unavailable" } }) : ({ data: { role: state.role, is_active: state.active }, error: null }); } }) }) }),
-}) }));
+}); } }));
 import { POST } from "./route";
 
 function request(password = testPassword) {
@@ -23,7 +23,7 @@ function request(password = testPassword) {
 }
 beforeEach(() => {
   vi.stubEnv("REGISTRATION_SETUP_SECRET", randomBytes(32).toString("hex"));
-  state.available = true; state.local = false; state.currentError = false; state.currentThrows = false; state.claimSub = "student-a"; state.userId = "student-a"; state.sessionId = "session-a"; state.role = "student"; state.active = true; state.claimStatus = "claimed"; state.claimOverride = undefined;
+  state.available = true; state.local = false; state.currentError = false; state.currentThrows = false; state.claimSub = "student-a"; state.userId = "student-a"; state.sessionId = "session-a"; state.role = "student"; state.active = true; state.claimStatus = "claimed"; state.claimOverride = undefined; state.clientOptions = [];
   state.rpc.mockReset().mockImplementation(async (name: string) => name === "claim_registration_setup_with_status" ? { data: state.claimOverride !== undefined ? state.claimOverride : state.userId === "student-a" && state.sessionId === "session-a" ? state.claimStatus === "claimed" ? { status: "claimed", operation_id: "10000000-0000-4000-8000-000000000001" } : { status: state.claimStatus } : { status: "invalid" }, error: null } : { data: "provider_confirmed", error: null });
   state.grant = "A".repeat(43);
   state.update.mockReset().mockResolvedValue({ error: null }); state.signOut.mockReset().mockResolvedValue({ error: null }); state.deleteCookie.mockReset();
@@ -36,6 +36,7 @@ describe("registration password setup boundary", () => {
   });
   it("updates the intended active student and signs out after success", async () => {
     expect((await POST(request())).status).toBe(200);
+    expect(state.clientOptions).toEqual([{ rejectAuthWriteRedirect: true }]);
     expect(state.update).toHaveBeenCalledOnce();
     expect(state.update).toHaveBeenCalledWith({ password: testPassword });
     expect(state.signOut).toHaveBeenCalledWith({ scope: "global" });

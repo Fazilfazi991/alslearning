@@ -15,7 +15,8 @@ export async function POST(request: Request) {
     const data: unknown = await request.json().catch(() => null);
     const password = data && typeof data === "object" ? (data as Record<string, unknown>).password : null;
     if (!data || typeof data !== "object" || Object.keys(data).length !== 1 || !validAccountPassword(password)) return NextResponse.json({ error: passwordHelp }, { status: 400 });
-    const db = await createClient();
+    // A redirected PUT could otherwise be dispatched a second time by fetch.
+    const db = await createClient({ rejectAuthWriteRedirect: true });
     const [user, claims, store] = await Promise.all([db.auth.getUser(), db.auth.getClaims(), cookies()]);
     const sessionId = claims.data?.claims?.session_id, grant = store.get(setupCookie)?.value;
     const digest = grant ? setupCapabilityDigest(grant) : null;
