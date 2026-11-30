@@ -7,6 +7,8 @@ import { passwordHelp, validAccountPassword } from "@/lib/account-validation";
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request." }, { status: 403 });
+  let passwordWriteStarted = false;
+  let passwordChanged = false;
   try {
     const db = await createClient();
     const { data, error } = await db.auth.getUser();
@@ -23,10 +25,13 @@ export async function POST(request: Request) {
     try {
       const signed = await verified.auth.signInWithPassword({ email: data.user.email!, password: current_password });
       if (signed.error || signed.data.user?.id !== data.user.id) return NextResponse.json({ error: "The current password is incorrect." }, { status: 401 });
+      passwordWriteStarted = true;
       const changed = await verified.auth.updateUser({ password });
-      if (changed.error) return NextResponse.json({ error: "Your password could not be changed. Please retry." }, { status: 503 });
+      if (changed.error) return NextResponse.json({ error: "The password change could not be confirmed. Contact an administrator before trying again." }, { status: 503 });
+      passwordChanged = true;
     } finally { await verified.auth.signOut({ scope: "local" }); }
-    await db.auth.signOut({ scope: "global" });
+    const { error: signOutError } = await db.auth.signOut({ scope: "global" });
+    if (signOutError) return NextResponse.json({ error: "Your password changed, but session cleanup could not be confirmed. Contact an administrator." }, { status: 503 });
     return NextResponse.json({ redirect: "/login", success: true }, { headers: { "Cache-Control": "private, no-store" } });
-  } catch { return NextResponse.json({ error: "Your password could not be changed. Please retry." }, { status: 503 }); }
+  } catch { return NextResponse.json({ error: passwordChanged ? "Your password changed, but session cleanup could not be confirmed. Contact an administrator." : passwordWriteStarted ? "The password change could not be confirmed. Contact an administrator before trying again." : "Your password could not be changed. Please retry." }, { status: 503 }); }
 }

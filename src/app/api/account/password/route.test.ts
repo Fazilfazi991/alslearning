@@ -16,6 +16,7 @@ describe("self-service password changes", () => {
     mock.single.mockResolvedValue({ data: { is_active: true }, error: null });
     mock.signInWithPassword.mockResolvedValue({ data: { user: { id: "student-id" } }, error: null });
     mock.updateUser.mockResolvedValue({ error: null });
+    mock.signOut.mockResolvedValue({ error: null });
   });
   it("verifies the current identity before changing password and revokes sessions", async () => {
     const response = await POST(request());
@@ -59,5 +60,25 @@ describe("self-service password changes", () => {
     expect(JSON.stringify(await response.json())).not.toContain("private provider");
     expect(mock.signOut).not.toHaveBeenCalled();
     expect(mock.temporarySignOut).toHaveBeenCalled();
+  });
+  it.each(["error", "throw"])("does not advise retry after an uncertain password write (%s)", async outcome => {
+    if (outcome === "error") mock.updateUser.mockResolvedValue({ error: { message: "private" } });
+    else mock.updateUser.mockRejectedValue(new Error("private"));
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "The password change could not be confirmed. Contact an administrator before trying again." });
+    expect(mock.updateUser).toHaveBeenCalledTimes(1);
+  });
+  it("distinguishes a confirmed write from failed session cleanup", async () => {
+    mock.signOut.mockRejectedValue(new Error("private"));
+    const response = await POST(request());
+    expect(await response.json()).toEqual({ error: "Your password changed, but session cleanup could not be confirmed. Contact an administrator." });
+  });
+  it("does not report success when global sign-out returns an error", async () => {
+    mock.signOut.mockResolvedValue({ error: { message: "private provider detail" } });
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "Your password changed, but session cleanup could not be confirmed. Contact an administrator." });
+    expect(mock.updateUser).toHaveBeenCalledTimes(1);
   });
 });

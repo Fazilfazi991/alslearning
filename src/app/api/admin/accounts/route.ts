@@ -61,6 +61,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   if (!isSameOriginRequest(request)) return failure("Invalid request.", 403);
   let passwordChanged = false;
+  let passwordWriteStarted = false;
   try {
     const session = await adminSession();
     if (session.response) return session.response;
@@ -76,8 +77,9 @@ export async function PATCH(request: Request) {
     if (Object.keys(body).length === 1) return failure("No changes supplied.", 400);
     if (body.password !== undefined) {
       const root = createAuthAdminClient();
+      passwordWriteStarted = true;
       const changed = await root.auth.admin.updateUserById(body.id, { password: body.password as string });
-      if (changed.error) return failure("The password could not be reset. Please retry.", 503);
+      if (changed.error) return failure("The password reset could not be confirmed. Review the account before trying again.", 503);
       passwordChanged = true;
     }
     const values: { full_name?: string } = {};
@@ -90,5 +92,5 @@ export async function PATCH(request: Request) {
       if (updated.error || !updated.data) return failure(passwordChanged ? "Password changed, but account details could not be confirmed. Review the account before retrying." : "Account details could not be confirmed. Review the account before retrying.", 503);
     }
     return NextResponse.json({ success: true }, { headers: { "Cache-Control": "private, no-store" } });
-  } catch { return failure(passwordChanged ? "Password changed, but account details could not be confirmed. Review the account before retrying." : "Account changes could not be saved. Please retry.", 503); }
+  } catch { return failure(passwordChanged ? "Password changed, but account details could not be confirmed. Review the account before retrying." : passwordWriteStarted ? "The password reset could not be confirmed. Review the account before trying again." : "Account changes could not be saved. Please retry.", 503); }
 }

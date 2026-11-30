@@ -87,6 +87,15 @@ describe("Admin account administration", () => {
     expect(mock.updateUserById).toHaveBeenCalledWith(targetId, { password: payload.password });
     expect(mock.update).not.toHaveBeenCalled();
   });
+  it.each(["error", "throw"])("does not advise retry after an uncertain Admin reset (%s)", async outcome => {
+    mock.single.mockResolvedValueOnce({ data: { id: targetId, role: "teacher", is_active: true }, error: null });
+    if (outcome === "error") mock.updateUserById.mockResolvedValue({ error: { message: "private" } });
+    else mock.updateUserById.mockRejectedValue(new Error("private"));
+    const response = await PATCH(request("PATCH", { id: targetId, password: payload.password }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "The password reset could not be confirmed. Review the account before trying again." });
+    expect(mock.updateUserById).toHaveBeenCalledTimes(1);
+  });
   it("checks the actual updated row when deactivating a profile", async () => {
     mock.single.mockResolvedValueOnce({ data: { id: targetId, role: "student", is_active: true }, error: null }).mockResolvedValueOnce({ data: null, error: null });
     expect((await PATCH(request("PATCH", { id: targetId, is_active: false }))).status).toBe(503);
