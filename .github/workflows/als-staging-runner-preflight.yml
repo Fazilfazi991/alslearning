@@ -1,0 +1,23 @@
+name: ALS staging recovery runner preflight
+on:
+  push:
+    branches:
+      - codex/als-recovery-runner-qa-20261130
+permissions:
+  contents: read
+jobs:
+  cli-preflight:
+    if: github.repository == 'Fazilfazi991/alslearning' && github.ref == 'refs/heads/codex/als-recovery-runner-qa-20261130'
+    environment: ALS-staging-recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download checksum-pinned official Supabase CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/supabase/cli/releases/download/v3.1.0/supabase_3.1.0_linux_amd64.tar.gz -o "$RUNNER_TEMP/supabase.tar.gz"
+          echo "dbe9fd66771337fc198727da86b9d3551302f87a7091cd8781be2a4cd0c8ac4d  $RUNNER_TEMP/supabase.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/supabase.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/supabase" --version
+          "$RUNNER_TEMP/supabase" migration new --help
