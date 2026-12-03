@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(), authorize: vi.fn(), getIceServers: vi.fn(() => []), mayPublish: vi.fn(() => true),
+  closeProviderTracks: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
@@ -19,7 +20,7 @@ vi.mock("@/lib/live-class/provider", () => ({ getIceServers: mocks.getIceServers
 vi.mock("@/lib/request-origin", () => ({ isSameOriginRequest: () => true }));
 vi.mock("@/lib/live-class/rate-limit", () => ({ consumeLiveRateLimit: () => ({ allowed: true }) }));
 vi.mock("@/lib/live-class/staging-window", () => ({ stagingTestWindowOpen: () => true }));
-vi.mock("@/lib/live-class/transport-cleanup", () => ({ closeProviderTracks: vi.fn() }));
+vi.mock("@/lib/live-class/transport-cleanup", () => ({ closeProviderTracks: mocks.closeProviderTracks }));
 
 import { GET, POST } from "./route";
 import { LiveAuthorizationError } from "@/lib/live-class/authorization";
@@ -240,6 +241,44 @@ describe("requests arriving after Teacher End", () => {
     mocks.authorize.mockResolvedValue({ role: "student", session: { status: "live" } });
     expect((await late("leave")).status).toBe(200);
     expect(db.rpc).not.toHaveBeenCalled();
+  });
+
+  it.each(["active", "failed"])("preserves the connection and attendance history when %s publication cleanup is unresolved", async status => {
+    vi.stubEnv("ALS_LIVE_ADMISSION_ENABLED", undefined);
+    mocks.authorize.mockResolvedValue({ role: "student", session: { status: "live" } });
+    const { db } = database(0);
+    const track = { id: "publication-1", status, provider_mid: "7" };
+    mocks.closeProviderTracks.mockImplementation(async (tracks: typeof track[]) => ({
+      closed: [], expired: [], failed: tracks.map(value => value.id),
+    }));
+    const writes = vi.fn();
+    const connected = { eq: vi.fn(), maybeSingle: vi.fn(async () => ({ data: { id: connectionId, status: "active" } })) };
+    connected.eq.mockReturnValue(connected);
+    const publicationRead = { eq: vi.fn(), in: vi.fn(async () => ({ data: [track], error: null })) };
+    publicationRead.eq.mockReturnValue(publicationRead);
+    const subscriptionRead = { eq: vi.fn(), in: vi.fn(async () => ({ data: [], error: null })) };
+    subscriptionRead.eq.mockReturnValue(subscriptionRead);
+    const scopedWrite = {
+      in: vi.fn(async () => ({ error: null })),
+      is: vi.fn(async () => ({ error: null })),
+      eq: vi.fn(),
+      then: (resolve: (result: { error: null }) => void) => resolve({ error: null }),
+    };
+    scopedWrite.eq.mockReturnValue(scopedWrite);
+    db.from.mockImplementation(table => ({
+      select: () => ({ live_media_connections: connected, live_published_tracks: publicationRead, live_track_subscriptions: subscriptionRead })[table],
+      update: (change: unknown) => { writes(table, change); return scopedWrite; },
+    }) as never);
+    mocks.createClient.mockResolvedValue(db);
+
+    const response = await late("leave");
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "Media cleanup is unresolved" });
+    expect(writes).toHaveBeenCalledWith("live_attendance_intervals", expect.objectContaining({ ended_reason: "left" }));
+    expect(writes).not.toHaveBeenCalledWith("live_media_connections", expect.anything());
+    if (status === "active") {
+      expect(writes).toHaveBeenCalledWith("live_published_tracks", expect.objectContaining({ status: "failed" }));
+    }
   });
 
   it.each(["heartbeat", "publish"])("does not permit %s against an unowned or closed publication connection", async action => {

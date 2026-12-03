@@ -7,6 +7,15 @@ const sessionSeconds = 8 * 60 * 60;
 const formSeconds = 15 * 60;
 const stagingMode = () => process.env.ALS_STAGING_MODE === "true";
 
+function stagingOrigin() {
+  const configured = process.env.ALS_STAGING_ORIGIN;
+  if (configured) return configured;
+  const deploymentHost = process.env.VERCEL_URL;
+  if (process.env.VERCEL_ENV === "preview" && deploymentHost && /^[a-z0-9-]+\.vercel\.app$/.test(deploymentHost)) {
+    return `https://${deploymentHost}`;
+  }
+}
+
 function equal(left: string, right: string) {
   return timingSafeEqual(createHash("sha256").update(left).digest(), createHash("sha256").update(right).digest());
 }
@@ -67,7 +76,7 @@ export async function stagingAccessResponse(request: NextRequest): Promise<NextR
   if (!stagingMode()) return null;
   const phrase = process.env.ALS_STAGING_ACCESS_PHRASE;
   const secret = process.env.ALS_STAGING_COOKIE_SECRET;
-  const canonical = process.env.ALS_STAGING_ORIGIN;
+  const canonical = stagingOrigin();
   if (!phrase || phrase.length < 24 || !secret || secret.length < 32 || !canonical || !/^https:\/\/[^/]+$/.test(canonical)) {
     return guarded(new NextResponse("Staging access is not configured.", { status: 503 }));
   }

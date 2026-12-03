@@ -58,19 +58,23 @@ async function ownedConnection(db: Awaited<ReturnType<typeof createClient>>, cla
 
 async function forceCloseTracks(db: Awaited<ReturnType<typeof createClient>>, tracks: Track[]) {
   const result = await closeProviderTracks(tracks);
-  if (result.closed.length) await db.from("live_published_tracks").update({
+  const writes = [];
+  if (result.closed.length) writes.push(db.from("live_published_tracks").update({
     status: "closed", closed_at: new Date().toISOString(), cleanup_retry_at: null, last_cleanup_error: null,
-  }).in("id", result.closed);
-  if (result.expired.length) await db.from("live_published_tracks").update({
+  }).in("id", result.closed));
+  if (result.expired.length) writes.push(db.from("live_published_tracks").update({
     status: "closed", closed_at: new Date().toISOString(), cleanup_retry_at: null, last_cleanup_error: null,
     provider_reconciliation_outcome: "confirmed_absent_or_expired", provider_reconciled_at: new Date().toISOString(),
     provider_reconciliation_http_status: 410, provider_reconciliation_error_code: "session_error",
     provider_reconciliation_detail: "Cloudflare reports the provider session expired or closed",
-  }).in("id", result.expired);
-  if (result.failed.length) await db.from("live_published_tracks").update({
+  }).in("id", result.expired));
+  if (result.failed.length) writes.push(db.from("live_published_tracks").update({
     status: "failed", cleanup_attempts: 1, cleanup_retry_at: new Date(Date.now() + 10_000).toISOString(),
     last_cleanup_error: "Provider close is unresolved",
-  }).in("id", result.failed);
+  }).in("id", result.failed));
+  for (const write of await Promise.all(writes)) {
+    if (write.error) throw write.error;
+  }
   if (result.failed.length) throw new CloudflareRealtimeError("Cloudflare could not close every requested publication", 502, true);
 }
 
@@ -78,23 +82,33 @@ async function closeSubscriptions(
   db: Awaited<ReturnType<typeof createClient>>,
   connection: Pick<Connection, "id" | "provider_session_id">,
 ) {
-  const { data } = await db.from("live_track_subscriptions").select("id,provider_mid")
-    .eq("connection_id", connection.id).eq("status", "active");
+  const { data, error: lookupError } = await db.from("live_track_subscriptions").select("id,provider_mid,status")
+    .eq("connection_id", connection.id).in("status", ["active", "failed"]);
+  if (lookupError) throw lookupError;
   if (!data?.length) return;
-  const ids = data.map(value => value.id);
-  const mids = data.flatMap(value => value.provider_mid ? [value.provider_mid] : []);
-  try {
-    if (mids.length && connection.provider_session_id) await cloudflareRealtime.closeTracks(connection.provider_session_id, mids);
-    await db.from("live_track_subscriptions").update({
+  const active = data.filter(row => row.status === "active");
+  const ids = active.map(value => value.id);
+  const mids = active.flatMap(value => value.provider_mid ? [value.provider_mid] : []);
+  if (ids.length) try {
+    if (mids.length !== ids.length || !connection.provider_session_id) throw new Error("Subscription provider binding is missing");
+    const result = await cloudflareRealtime.closeTracks(connection.provider_session_id, mids);
+    const outcomes = new Map(result.tracks?.map(track => [track.mid, track]));
+    if (result.errorCode || mids.some(mid => !outcomes.has(mid) || outcomes.get(mid)?.errorCode)) {
+      throw new Error("Provider subscription close is unresolved");
+    }
+    const { error } = await db.from("live_track_subscriptions").update({
       status: "closed", closed_at: new Date().toISOString(), cleanup_retry_at: null, last_cleanup_error: null,
     }).in("id", ids);
+    if (error) throw error;
   } catch (error) {
-    await db.from("live_track_subscriptions").update({
+    const { error: evidenceError } = await db.from("live_track_subscriptions").update({
       status: "failed", cleanup_attempts: 1, cleanup_retry_at: new Date(Date.now() + 10_000).toISOString(),
       last_cleanup_error: error instanceof Error ? error.message.slice(0, 500) : "Provider close is unresolved",
     }).in("id", ids);
+    if (evidenceError) throw evidenceError;
     throw error;
   }
+  if (data.some(row => row.status === "failed")) throw new Error("Subscription cleanup is unresolved");
 }
 
 export async function GET(request: Request, context: RouteContext<"/api/live-classes/[classId]/media">) {
@@ -343,17 +357,31 @@ export async function POST(request: Request, context: RouteContext<"/api/live-cl
     }
 
     if (body.action === "leave") {
-      const { data } = await db.from("live_published_tracks")
-        .select("id,session_id,owner_id,connection_id,kind,provider_track_name,provider_mid,status,live_media_connections!inner(provider_session_id,publisher_provider_session_id)")
-        .eq("connection_id", connection.id).eq("status", "active");
-      await forceCloseTracks(db, (data || []) as unknown as Track[]).catch(() => undefined);
-      await closeSubscriptions(db, connection).catch(() => undefined);
+      const cleanup = await Promise.allSettled([
+        (async () => {
+          const { data, error } = await db.from("live_published_tracks")
+            .select("id,session_id,owner_id,connection_id,kind,provider_track_name,provider_mid,status,live_media_connections!inner(provider_session_id,publisher_provider_session_id)")
+            .eq("connection_id", connection.id).in("status", ["active", "failed"]);
+          if (error) throw error;
+          const tracks = (data || []) as unknown as Track[];
+          await forceCloseTracks(db, tracks.filter(track => track.status === "active"));
+          if (tracks.some(track => track.status === "failed")) throw new Error("Publication cleanup is unresolved");
+        })(),
+        closeSubscriptions(db, connection),
+      ]);
       const at = new Date().toISOString();
-      await Promise.all([
-        db.from("live_media_connections").update({ status: "closed", closed_at: at }).eq("id", connection.id),
+      const presence = await Promise.all([
         db.from("live_attendance_intervals").update({ ended_at: at, ended_reason: "left" }).eq("connection_id", connection.id).is("ended_at", null),
         db.from("live_participants").update({ left_at: at, connection_lease_expires_at: at }).eq("session_id", classId).eq("user_id", auth.user.id),
       ]);
+      for (const result of presence) {
+        if (result.error) throw result.error;
+      }
+      if (cleanup.some(result => result.status === "rejected")) {
+        return jsonError("Media cleanup is unresolved", 502);
+      }
+      const { error } = await db.from("live_media_connections").update({ status: "closed", closed_at: at }).eq("id", connection.id);
+      if (error) throw error;
       return NextResponse.json({ left: true });
     }
     return jsonError("Unsupported media operation", 400);

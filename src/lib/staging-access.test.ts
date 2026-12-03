@@ -29,6 +29,17 @@ describe("staging access gate", () => {
     expect(response?.status).toBe(503);
   });
 
+  it("uses the generated Preview origin without trusting the request host", async () => {
+    vi.stubEnv("ALS_STAGING_ORIGIN", undefined);
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("VERCEL_URL", "als-preview-123.vercel.app");
+    const response = await stagingAccessResponse(new NextRequest(`${origin}/teacher`));
+    expect(response?.headers.get("location")).toBe("https://als-preview-123.vercel.app/_staging-access");
+
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect((await stagingAccessResponse(new NextRequest(`${origin}/teacher`)))?.status).toBe(503);
+  });
+
   it("blocks direct pages and APIs before Supabase authentication", async () => {
     const page = await stagingAccessResponse(new NextRequest(`${origin}/student`));
     const api = await stagingAccessResponse(new NextRequest(`${origin}/api/live-classes`));
