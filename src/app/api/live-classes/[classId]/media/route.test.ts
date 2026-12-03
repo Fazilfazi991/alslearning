@@ -1,11 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(), authorize: vi.fn(), getIceServers: vi.fn(() => []), mayPublish: vi.fn(() => true),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
-vi.mock("@/lib/live-class/config", () => ({ assertLiveFeature: () => ({ realtimeConfigured: true, turnConfigured: false }) }));
+vi.mock("@/lib/live-class/config", () => ({
+  assertLiveFeature: () => ({ realtimeConfigured: true, turnConfigured: false }),
+  liveClassConfiguration: () => ({ realtimeConfigured: false, turnConfigured: false }),
+}));
 vi.mock("@/lib/live-class/authorization", () => ({
   authorizeLiveClass: mocks.authorize, assertClassroomMode: () => undefined, mayPublish: mocks.mayPublish,
   LiveAuthorizationError: class LiveAuthorizationError extends Error {
@@ -20,6 +23,8 @@ vi.mock("@/lib/live-class/transport-cleanup", () => ({ closeProviderTracks: vi.f
 
 import { GET, POST } from "./route";
 import { LiveAuthorizationError } from "@/lib/live-class/authorization";
+beforeEach(() => { vi.stubEnv("ALS_LIVE_ADMISSION_ENABLED", "true"); });
+afterEach(() => { vi.unstubAllEnvs(); });
 
 const classId = "60000000-0000-0000-0000-000000000001";
 const teacherId = "10000000-0000-0000-0000-000000000002";
@@ -59,6 +64,24 @@ const create = () => POST(
   }),
   { params: Promise.resolve({ classId }) } as never,
 );
+
+describe("Release A live media hold", () => {
+  it.each(["create", "publish", "ready", "subscribe", "renegotiate"])(
+    "denies %s before reading or modifying media rows",
+    async action => {
+      vi.stubEnv("ALS_LIVE_ADMISSION_ENABLED", undefined);
+      const { db } = database(0);
+      mocks.createClient.mockResolvedValue(db);
+      const response = await POST(new Request(`https://staging.example/api/live-classes/${classId}/media`, {
+        method: "POST", body: JSON.stringify({ action, mode: "classroom", connectionId: classId }),
+      }), { params: Promise.resolve({ classId }) } as never);
+      expect(response.status).toBe(403);
+      expect((await response.json()).error).toMatch(/paused for Release A/);
+      expect(db.from).not.toHaveBeenCalled();
+      expect(db.rpc).not.toHaveBeenCalled();
+    },
+  );
+});
 
 describe("live media receiver limit", () => {
   beforeEach(() => {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { assertLiveFeature } from "@/lib/live-class/config";
+import { assertLiveFeature, liveClassConfiguration } from "@/lib/live-class/config";
+import { liveAdmissionPaused, LIVE_ADMISSION_HOLD_MESSAGE } from "@/lib/live-class/admission";
 import { assertClassroomMode, authorizeLiveClass, LiveAuthorizationError, mayPublish } from "@/lib/live-class/authorization";
 import { cloudflareRealtime, CloudflareRealtimeError, getIceServers, type PublishedTrackKind, type SdpDescription } from "@/lib/live-class/provider";
 import { isSameOriginRequest } from "@/lib/request-origin";
@@ -104,7 +105,6 @@ export async function GET(request: Request, context: RouteContext<"/api/live-cla
   try {
     const mode = new URL(request.url).searchParams.get("mode");
     if (mode !== "poc" && mode !== "classroom") return jsonError("Classroom mode is required", 400);
-    assertLiveFeature(mode);
     const authorization = await authorizeLiveClass(db, auth.user.id, classId, "view");
     assertClassroomMode(authorization.session, mode);
     // A publication event may trigger discovery while Teacher End is in flight.
@@ -112,6 +112,8 @@ export async function GET(request: Request, context: RouteContext<"/api/live-cla
     if (terminalSessionStatus(authorization.session.status)) {
       return NextResponse.json({ tracks: [], status: authorization.session.status }, { headers: { "Cache-Control": "no-store" } });
     }
+    if (liveAdmissionPaused()) return jsonError(LIVE_ADMISSION_HOLD_MESSAGE, 403);
+    assertLiveFeature(mode);
     await authorizeLiveClass(db, auth.user.id, classId, "connect");
     const { data, error } = await db.from("live_published_tracks")
       .select("id,owner_id,kind,created_at").eq("session_id", classId).eq("status", "active").eq("discovery_ready", true).order("created_at");
@@ -134,16 +136,20 @@ export async function POST(request: Request, context: RouteContext<"/api/live-cl
   let body: Body;
   try { body = await request.json() as Body; } catch { return jsonError("Invalid JSON request", 400); }
   if (!body.action || !body.mode) return jsonError("Invalid media operation", 400);
+  if (body.mode !== "classroom" && body.mode !== "poc") return jsonError("Invalid classroom mode", 400);
+  const teardown = ["heartbeat", "leave", "stats"].includes(body.action);
+  const releaseTracks = ["close", "unsubscribe"].includes(body.action);
+  const draining = teardown || releaseTracks;
+  if (!draining && liveAdmissionPaused()) return jsonError(LIVE_ADMISSION_HOLD_MESSAGE, 403);
   if (["create", "publish", "ready", "subscribe"].includes(body.action) && !stagingTestWindowOpen()) return jsonError("Staging test window is closed", 403);
 
   try {
-    const configuration = assertLiveFeature(body.mode);
-    if (!configuration.realtimeConfigured) return jsonError(`Cloudflare Realtime is not configured (${configuration.missingRealtime.join(", ")})`, 503);
-    const teardown = ["heartbeat", "leave", "stats"].includes(body.action);
-    const authorization = await authorizeLiveClass(db, auth.user.id, classId, teardown ? "view" : "connect");
+    const configuration = draining ? liveClassConfiguration() : assertLiveFeature(body.mode);
+    if (!draining && !configuration.realtimeConfigured) return jsonError(`Cloudflare Realtime is not configured (${configuration.missingRealtime.join(", ")})`, 503);
+    const authorization = await authorizeLiveClass(db, auth.user.id, classId, draining ? "view" : "connect");
     assertClassroomMode(authorization.session, body.mode);
     const ended = terminalSessionStatus(authorization.session.status);
-    if (teardown && !ended) await authorizeLiveClass(db, auth.user.id, classId, "connect");
+    if (draining && !ended) await authorizeLiveClass(db, auth.user.id, classId, "connect");
     if (teardown && ended) {
       if (!body.connectionId) return jsonError("Connection is required", 400);
       await ownedConnection(db, classId, auth.user.id, body.connectionId, true);
@@ -155,24 +161,17 @@ export async function POST(request: Request, context: RouteContext<"/api/live-cl
     }
 
     if (body.action === "create") {
-      const { data: prior } = await db.from("live_media_connections")
-        .select("id,user_id,session_id,provider_session_id,publisher_provider_session_id,status").eq("session_id", classId).eq("user_id", auth.user.id)
+      const { data: prior, error: priorError } = await db.from("live_media_connections")
+        .select("id").eq("session_id", classId).eq("user_id", auth.user.id)
         .in("status", ["active", "reconnecting"]).maybeSingle();
-      if (!prior && authorization.role === "student" && authorization.session.max_receivers) {
+      if (priorError) throw priorError;
+      if (prior) return jsonError("An existing media connection cannot be replaced", 409);
+      if (authorization.role === "student" && authorization.session.max_receivers) {
         const { count, error: countError } = await db.from("live_media_connections").select("id", { count: "exact", head: true })
           .eq("session_id", classId).in("status", ["active", "reconnecting"])
           .neq("user_id", authorization.session.faculty_id);
         if (countError) throw countError;
         if ((count || 0) >= authorization.session.max_receivers) throw new LiveAuthorizationError("This class has reached its configured receiver limit", 409);
-      }
-      if (prior) {
-        const { data: oldTracks } = await db.from("live_published_tracks")
-          .select("id,session_id,owner_id,connection_id,kind,provider_track_name,provider_mid,status,live_media_connections!inner(provider_session_id,publisher_provider_session_id)")
-          .eq("connection_id", prior.id).eq("status", "active");
-        await forceCloseTracks(db, (oldTracks || []) as unknown as Track[]).catch(() => undefined);
-        await closeSubscriptions(db, prior as Connection).catch(() => undefined);
-        await db.from("live_media_connections").update({ status: "stale", closed_at: new Date().toISOString() }).eq("id", prior.id);
-        await db.from("live_attendance_intervals").update({ ended_at: new Date().toISOString(), ended_reason: "replaced" }).eq("connection_id", prior.id).is("ended_at", null);
       }
       const id = crypto.randomUUID();
       const { error } = await db.from("live_media_connections").insert({ id, session_id: classId, user_id: auth.user.id });
@@ -186,7 +185,7 @@ export async function POST(request: Request, context: RouteContext<"/api/live-cl
     }
 
     if (!body.connectionId) return jsonError("Connection is required", 400);
-    const connection = await ownedConnection(db, classId, auth.user.id, body.connectionId, teardown);
+    const connection = await ownedConnection(db, classId, auth.user.id, body.connectionId, teardown || (releaseTracks && ended));
     if (["heartbeat", "leave"].includes(body.action) && !["active", "reconnecting"].includes(connection.status)) {
       // Refresh or rejoin can replace this owned connection while an earlier
       // heartbeat/leave is still in flight. Acknowledge it without touching

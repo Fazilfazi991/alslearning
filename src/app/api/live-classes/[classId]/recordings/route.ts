@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { createClient } from "@/lib/supabase/server";
 import { assertLiveFeature, liveClassConfiguration } from "@/lib/live-class/config";
+import { liveAdmissionPaused, LIVE_ADMISSION_HOLD_MESSAGE } from "@/lib/live-class/admission";
 import { assertClassroomMode, authorizeLiveClass, LiveAuthorizationError } from "@/lib/live-class/authorization";
 import { r2RecordingStorage } from "@/lib/live-class/recording-storage";
 import { reconcileMultipartState, validateMultipartCompletion, type AcknowledgedPart } from "@/lib/live-class/recording-parts";
@@ -93,6 +94,7 @@ export async function POST(request: Request, context: RouteContext<"/api/live-cl
   let body: Body;
   try { body = await request.json() as Body; } catch { return failure("Invalid JSON request", 400); }
   if (!body.action || !body.mode) return failure("Invalid recording operation", 400);
+  if (body.action === "begin" && liveAdmissionPaused()) return failure(LIVE_ADMISSION_HOLD_MESSAGE, 403);
   if (body.action === "begin" && !stagingTestWindowOpen()) return failure("Staging test window is closed", 403);
   try {
     // Entry flags control new capture. Existing recordings still need their

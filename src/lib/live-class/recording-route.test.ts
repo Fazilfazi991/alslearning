@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "@/app/api/live-classes/[classId]/recordings/route";
 
 const mocks = vi.hoisted(() => ({ database: null as unknown, verify: vi.fn(), digest: vi.fn(), playback: vi.fn(), begin: vi.fn(), sign: vi.fn() }));
@@ -53,6 +53,7 @@ async function approveAndPublish() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("ALS_LIVE_ADMISSION_ENABLED", "true");
   for (const name of ["ALS_LIVE_CLASS_ENABLED", "ALS_LIVE_RECORDING_ENABLED", "ALS_LIVE_POC_ENABLED"]) vi.stubEnv(name, "false");
   for (const name of ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"]) vi.stubEnv(name, "unit-test-only");
   identity("admin");
@@ -81,8 +82,17 @@ beforeEach(() => {
   mocks.digest.mockResolvedValue({ byteLength: 4451838, sha256: checksum });
   mocks.playback.mockImplementation(async () => ({ url: `https://storage.invalid/unit-test-${mocks.playback.mock.calls.length}`, expiresAt: "unit-test" }));
 });
+afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("recording route with capture entry disabled", () => {
+  it("refuses to allocate a new live recording during the Release A hold", async () => {
+    vi.stubEnv("ALS_LIVE_ADMISSION_ENABLED", undefined);
+    vi.stubEnv("ALS_LIVE_CLASS_ENABLED", "true");
+    vi.stubEnv("ALS_LIVE_RECORDING_ENABLED", "true");
+    const response = await post("begin", { contentType: "video/webm" });
+    expect(response.status).toBe(403);
+    expect(mocks.begin).not.toHaveBeenCalled();
+  });
   it("checks continuing Student authorization without signing links or reading storage", async () => {
     await approveAndPublish(); identity("student"); vi.clearAllMocks();
     const response = await get(false,true);

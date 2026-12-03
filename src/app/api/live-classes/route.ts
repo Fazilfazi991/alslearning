@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { createClient } from "@/lib/supabase/server";
 import { consumeLiveRateLimit } from "@/lib/live-class/rate-limit";
+import { liveAdmissionPaused, LIVE_ADMISSION_HOLD_MESSAGE } from "@/lib/live-class/admission";
 
 type Body = {
   title?: string; programId?: string; subjectId?: string; batchId?: string; teacherId?: string;
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
   if (!rate.allowed) return error("Too many scheduling requests", 429);
   const { data: profile } = await db.from("profiles").select("role,is_active").eq("id", auth.user.id).single();
   if (!profile?.is_active || !["admin", "teacher"].includes(profile.role)) return error("Active Teacher or Admin access is required", 403);
+  if (liveAdmissionPaused()) return error(LIVE_ADMISSION_HOLD_MESSAGE, 403);
   let body: Body;
   try { body = await request.json() as Body; } catch { return error("Invalid JSON request", 400); }
   if (profile.role === "teacher") {
