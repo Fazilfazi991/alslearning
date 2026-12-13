@@ -17,7 +17,7 @@ const isHydrated = () => true;
 const isServer = () => false;
 const headings = ["Let’s get to know you.", "What would you like to study?", "Tell us what matters to you.", "How can we reach you?"];
 
-export function EnquiryForm({ programs, unavailable = false, initialProgram = "" }: { programs: Program[]; unavailable?: boolean; initialProgram?: string }) {
+export function EnquiryForm({ programs, preview = false, unavailable = false, initialProgram = "" }: { programs: Program[]; preview?: boolean; unavailable?: boolean; initialProgram?: string }) {
   const hydrated = useSyncExternalStore(subscribeToHydration, isHydrated, isServer);
   const [step, setStep] = useState(0);
   const [fullName, setFullName] = useState("");
@@ -64,7 +64,7 @@ export function EnquiryForm({ programs, unavailable = false, initialProgram = ""
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step < 3) { advance(); return; }
-    if (inFlight.current) return;
+    if (preview || inFlight.current) return;
     const fields = new FormData(event.currentTarget);
     requestId.current ||= crypto.randomUUID();
     const payload = { fullName, phone, email, programId, message, consent, website: fields.get("website"), idempotencyKey: requestId.current };
@@ -130,8 +130,8 @@ export function EnquiryForm({ programs, unavailable = false, initialProgram = ""
       </div>
       <div className={styles.honeypot} aria-hidden="true"><label htmlFor="enquiry-website">Website<input id="enquiry-website" name="website" tabIndex={-1} autoComplete="off" /></label></div>
       {error && <div className={styles.formError} role="alert" tabIndex={-1} ref={feedback}>{error}</div>}
-      <div className={styles.wizardActions}>{step > 0 && <button type="button" className={styles.wizardBack} onClick={() => goTo(step - 1)} disabled={pending}><ArrowLeft size={17} aria-hidden="true" /> Back</button>}<button type="submit" className={styles.submit} disabled={!hydrated || pending || (step === 1 && (unavailable || programs.length === 0))}>{pending ? "Sending your enquiry…" : step === 3 ? "Submit enquiry" : step === 2 && !message.trim() ? "Skip for now" : "Next"}{!pending && <ArrowRight size={18} aria-hidden="true" />}</button></div>
-      <p className={styles.privacy}><LockKeyhole size={13} aria-hidden="true" />Your details are shared with ALS admissions staff.</p>
+      <div className={styles.wizardActions}>{step > 0 && <button type="button" className={styles.wizardBack} onClick={() => goTo(step - 1)} disabled={pending}><ArrowLeft size={17} aria-hidden="true" /> Back</button>}<button type="submit" className={styles.submit} disabled={!hydrated || pending || (preview && step === 3) || (step === 1 && (unavailable || programs.length === 0))}>{pending ? "Sending your enquiry…" : step === 3 ? (preview ? "Preview only" : "Submit enquiry") : step === 2 && !message.trim() ? "Skip for now" : "Next"}{!pending && <ArrowRight size={18} aria-hidden="true" />}</button></div>
+      <p className={styles.privacy}><LockKeyhole size={13} aria-hidden="true" />{preview ? "Preview only. Use sample details. Nothing will be sent." : "Your details are shared with ALS admissions staff."}</p>
     </form>
   </section>;
 }

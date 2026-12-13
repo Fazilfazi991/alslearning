@@ -220,16 +220,13 @@
 .home details[open] summary { color:var(--berry-dark) }
 .home details[open] svg:last-child { transform:rotate(45deg) }
 .home details p { padding-bottom:24px }
-.path details { border:1px solid #eedde8; padding:0 24px; margin-bottom:14px; border-radius:14px }
-.path details[open] { background:var(--pink) }
-.path p { padding-left:40px }
 .journey,.ribbon { background:var(--pink) }
 .stories { background:linear-gradient(115deg,#321932 15%,#572043 72%,#773575); color:white; overflow:clip }
 .storyGrid { padding-block:72px; align-items:center }
 .storyGrid article { position:relative; isolation:isolate; display:flex; align-items:center; gap:26px }
 .storyGrid article::before { content:""; position:absolute; inset:6% 0 6% -7%; z-index:-1; border:1px solid #ffffff55; border-radius:50%; transform:rotate(-28deg) }
 .storyGrid video { width:54%; aspect-ratio:9/16; border-radius:18px; background:#201422; box-shadow:0 28px 46px -18px #18071b99 }
-.storyGrid article div { background:#fff; color:var(--plum); border-radius:14px; padding:26px; margin-left:-60px; z-index:1; transform:translateY(42%); pointer-events:none }
+.storyGrid article div { background:#fff; color:var(--plum); border-radius:14px; padding:26px; margin-left:-30px; z-index:1; transform:translateY(42%); pointer-events:none }
 .storyGrid article p { font-size:14px; margin-top:10px }
 .storyGrid h2+p,.closing p { color:#f6e8f2 }
 .storyGrid .textLink { color:white }
@@ -279,8 +276,6 @@
   .storyGrid article p { color:var(--rose); margin:6px 0 0 }
   .storyGrid video { width:75% }
   .storyGrid article::before { inset:0 5% 13% }
-  .path details { padding:0 16px }
-  .path p { padding-left:0 }
   .footerInner { flex-direction:column; align-items:start }
   .footerLinks { justify-content:flex-start; gap:4px 18px }
 }
@@ -327,7 +322,7 @@
     .home details[open]::details-content { block-size:auto }
   }
   @supports (animation-timeline:view()) {
-    .path details,.storyGrid h2,.closingInner { animation:lift linear both; animation-timeline:view(); animation-range:entry 0% cover 24% }
+    .storyGrid h2,.closingInner { animation:lift linear both; animation-timeline:view(); animation-range:entry 0% cover 24% }
     @media(min-width:701px) {
       .closing img { animation:drift linear both; animation-timeline:view() }
     }
@@ -393,19 +388,8 @@
 
 /* Each discipline takes the foreground in the same viewing area. */
 .lab>div { display:grid; grid-template-columns:34% 60%; gap:6%; align-items:start }
-.labIntro { position:sticky; top:clamp(114px,22vh,230px) }
-.credit { font-size:14px; line-height:1.7; color:#e7d7e4; margin-top:24px; max-width:36ch }
-.gallery { display:grid; gap:clamp(32px,7vh,90px); min-width:0 }
-.gallery figure { position:sticky; top:106px; isolation:isolate; height:clamp(425px,68vh,760px); overflow:hidden; border-radius:20px; background:#351b33; box-shadow:0 -16px 32px #25172b38 }
-.gallery figure:nth-child(2) { top:124px }
-.gallery figure:nth-child(3) { top:142px }
-.gallery figure:nth-child(4) { top:160px }
-.gallery img { object-fit:cover }
-.gallery figcaption { position:absolute; inset:0; padding:clamp(24px,3.25vw,54px); display:flex; flex-direction:column; justify-content:end; background:linear-gradient(transparent 25%,#200e23f7) }
-.gallery figcaption span { align-self:start; font-weight:750; letter-spacing:.12em; font-size:13px; margin-bottom:14px }
-.gallery h3,.storyGrid h3 { font-size:clamp(32px,3.8vw,64px); line-height:1.08; letter-spacing:-.04em }
+.storyGrid h3 { font-size:clamp(32px,3.8vw,64px); line-height:1.08; letter-spacing:-.04em }
 .storyGrid h3 { font-size:clamp(26px,2.6vw,42px) }
-.gallery p { font-size:17px; line-height:1.6; max-width:38ch; margin-top:14px }
 
 /* Selectable course of study */
 .route { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); position:relative; margin:54px 0 36px }
@@ -453,13 +437,6 @@
   .program p,.program a { margin-inline:18px; font-size:14px }
   .program a svg { width:17px; flex:none }
   .lab>div { display:block }
-  .labIntro,.gallery figure { position:relative; top:auto }
-  .gallery { margin-top:32px; gap:24px }
-  .gallery figure:nth-child(n) { top:auto; height:clamp(305px,96vw,435px); border-radius:14px }
-  .gallery figure:nth-child(odd) { margin-right:5% }
-  .gallery figure:nth-child(even) { margin-left:5% }
-  .gallery p { font-size:15px }
-  .gallery h3 { font-size:29px }
   .route { margin:26px 0 18px }
   .route>svg { height:54px }
   .route button { font-size:13px; padding:0 4px; gap:12px; line-height:1.45 }
@@ -469,9 +446,6 @@
   .detail p { font-size:16px }
   .detail a { margin:0; justify-self:start }
 }
-@media(max-height:640px), (prefers-reduced-motion:reduce) {
-  .gallery figure:nth-child(n),.labIntro { position:relative; top:auto }
-}
 @keyframes headline { from { transform:translateY(94%) } }
 @keyframes follow { from { transform:translateY(22px); opacity:.22 } }
 @keyframes floatCover { from { translate:0 0 } to { translate:0 9% } }
@@ -480,8 +454,6 @@
 @keyframes arriveLens { from { transform:translate(36%,-48%) scale(.52) rotate(-36deg) } }
 @keyframes titleWipe { from { clip-path:inset(0 100% 0 0); transform:translateX(-16px) } to { clip-path:inset(0) } }
 @keyframes cardPhoto { from { transform:scale(1.13) translateX(-3%) } }
-@keyframes revealPanel { from { clip-path:inset(0 12% 0 12% round 120px) } to { clip-path:inset(0 round 18px) } }
-@keyframes caption { from { translate:0 45px } }
 
 @keyframes stageIn { from { transform:scale(.58) rotate(-25deg) } }
 @keyframes stageCopy { from { transform:translateX(-44px); opacity:.5 } }
@@ -512,9 +484,6 @@
     .lens:hover img { transform:scale(1.14) rotate(12deg) }
   }
   @supports(animation-timeline:view()) {
-    .gallery figure img { animation:drift linear both, revealPanel linear both; animation-timeline:view(),view(); animation-range:normal,entry 0% entry 80% }
-
-    .gallery figcaption>* { animation:caption linear both; animation-timeline:view(); animation-range:entry 0% cover 23% }
     .route>svg { animation:titleWipe linear both; animation-timeline:view(); animation-range:entry 0% cover 32% }
     .route button span { animation:stageIn linear both; animation-timeline:view(); animation-range:entry 0% cover 18% }
     .route button:nth-of-type(2) span { animation-range:entry 25% cover 26% }
@@ -528,6 +497,24 @@
   @media(max-width:700px) {
     .heroCopy h1 :is(b,em) { animation-name:follow }
     .storyGrid article div,.storyGrid video { animation:none }
-    .gallery figure img { animation-name:revealPanel; animation-range:entry 0% entry 55% }
   }
+}
+.lens>svg { position:absolute; right:0; bottom:0; background:var(--berry-dark); color:white; border:2px solid white; border-radius:50%; padding:9px; width:44px; height:44px }
+.admissions::before { content:""; position:absolute; height:34px; width:1px; background:var(--berry); left:8%; bottom:100% }
+.admissions .wizard:target { box-shadow:0 0 0 2px var(--berry),0 20px 50px #311a341c }
+.program:focus-within a,.program:hover a { color:var(--berry-dark) }
+.storyLabel { text-transform:uppercase; font-size:11px; letter-spacing:.13em; font-weight:800; color:var(--berry); display:block; margin-bottom:8px }
+.storyGrid video { outline:1px solid #ffffff55; outline-offset:6px }
+.closing h2 em { color:var(--rose) }
+.closingInner .primaryLink:hover { background:var(--rose) }
+@media(max-width:999px) {
+  .storyLabel { color:var(--rose) }
+  .admissions::before { display:none }
+}
+@media(max-width:700px) {
+  .lens>svg { right:-8px; bottom:-8px; width:32px; height:32px; padding:5px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .program a svg { transition:transform 320ms var(--ease) }
+  .admissions .wizard { transition:box-shadow 320ms ease }
 }

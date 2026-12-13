@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, BookOpen, CalendarCheck, Check, ClipboardCheck, PlayCircle, Radio, Plus, Microscope, FlaskConical, Dna, Pause, Play, ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ClipboardCheck, FileText, LibraryBig, Plus, Microscope, FlaskConical, Dna, Pause, Play, ArrowUp, ArrowUpRight } from "lucide-react";
 import { PublicHeader } from "@/components/shared/public-header";
 import { ALSLogo } from "@/components/shared/als-logo";
 import { EnquiryForm } from "@/components/public/enquiry-form";
@@ -7,6 +7,8 @@ import { getPublicEnquiryPrograms } from "@/lib/enquiries-server";
 import { ProgramRail } from "@/components/public/program-rail";
 import { LearningPath } from "@/components/public/learning-path";
 import portrait from "@/components/public/portrait-preview.module.css";
+import { Laboratory } from "@/components/public/laboratory";
+import { PortalShowcase } from "@/components/public/portal-showcase";
 import styles from "@/components/public/home.module.css";
 
 export const dynamic = "force-dynamic";
@@ -30,12 +32,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   let unavailable = false;
   try { programs = await getPublicEnquiryPrograms(); } catch { unavailable = true; }
 
-  const subjects = [
-    ["Pathology", "hematology-fundamentals", "Blood cells", "A closer look at the shape and appearance of cells."],
-    ["Microbiology", "microbiology-essentials", "Microorganisms", "Explore the microscopic world of bacteria and other organisms."],
-    ["Biochemistry", "clinical-biochemistry", "Molecules", "Explore the chemistry behind biological processes."],
-    ["Clinical laboratory practice", "medical-laboratory-technology", "Laboratory analysis", "Follow the connection between samples, instruments and results."],
-  ];
+  const preview = unavailable && process.env.VERCEL_ENV === "preview" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "design/als-signature-preview";
+  if (preview) {
+    programs = ["DHS Long Term", "DME Long Term", "MSc MLT Entrance", "CRE Crash Course"]
+      .map((name, i) => ({ name, id: "preview-" + i }));
+  }
 
   return <div className={styles.home}>
     <PublicHeader />
@@ -45,7 +47,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <div className={styles.heroCopy}>
             <div className={styles.label}>Academy for Laboratory Science</div>
             <h1 id="home-title"><span><b>Build your</b></span>{" "}<span><b>future in</b></span>{" "}<span><em>laboratory</em></span>{" "}<span><em>science.</em></span></h1>
-            <p>Learn with purpose through focused programs, live classes, recordings and exam practice at ALS.</p>
+            <p>Learn with purpose through focused programs, subject resources, guided study and exam practice at ALS.</p>
             <div className={styles.actions}>
               <a href="#enquire" className={styles.primaryLink}>Enquire now <ArrowRight size={18} /></a>
               <a href="#courses" className={styles.textLink}>Explore programs <ArrowUpRight size={17} /></a>
@@ -56,18 +58,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <div className={`${styles.window} ${portrait.preview}`}>
               <Image src="/images/als-editorial-student.webp" alt="Laboratory science student working with a microscope" fill sizes="(max-width: 700px) 100vw, 57vw" unoptimized preload />
             </div>
-            <div className={styles.lens} aria-hidden="true"><Image src="/images/courses/microbiology-essentials.webp" alt="" fill sizes="130px" /></div>
+            <a className={styles.lens} href="#laboratory" aria-label="Explore the interactive microscope"><Image src="/images/courses/microbiology-essentials.webp" alt="" fill sizes="180px" /><Microscope size={20} /></a>
             <figcaption>A closer look at learning <span> / </span> Illustrative image</figcaption>
           </figure>
         </div>
         <div className={`container-page ${styles.admissions}`}>
-          <EnquiryForm programs={programs} unavailable={unavailable} initialProgram={initialProgram} />
+          <EnquiryForm programs={programs} preview={preview} unavailable={unavailable && !preview} initialProgram={initialProgram} />
         </div>
       </section>
       <section className={styles.highlights} aria-label="Your ALS learning experience">
         <div className="container-page">
-          <div><Radio /><div><h2>Learn in live classes</h2><p>Join the scheduled sessions available to your batch.</p></div></div>
-          <div><PlayCircle /><div><h2>Revisit recorded lessons</h2><p>Return to published recordings as you study.</p></div></div>
+          <div><LibraryBig /><div><h2>Explore assigned courses</h2><p>Find the subjects included in your program.</p></div></div>
+          <div><FileText /><div><h2>Revisit study materials</h2><p>Return to the resources shared with your batch.</p></div></div>
           <div><ClipboardCheck /><div><h2>Prepare through practice</h2><p>Work through assigned exams and review your results.</p></div></div>
         </div>
       </section>
@@ -75,12 +77,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <div className={styles.label}>ALS programs</div>
         <div className={styles.heading}>
           <h2 id="programs-title">Find a program <em>for your goals.</em></h2>
-          <p>Explore the programs currently available at ALS. Ask our admissions team about course coverage, batch availability and the right starting point for you.</p>
+          <p>{preview ? "Preview only. These saved program names are shown while the admissions feed is unavailable. Enquiry submission is disabled." : "Explore the programs currently available at ALS. Ask our admissions team about course coverage, batch availability and the right starting point for you."}</p>
         </div>
         {programs.length ? <ProgramRail>
           {programs.map((program, index) => <article key={program.id} className={styles.program}>
             <div className={styles.programImage}>
-              <Image src={programImage(program.name)} alt="" fill sizes="(max-width: 700px) 86vw, (max-width: 1000px) 46vw, 33vw" />
+              <Image src={programImage(program.name)} alt="" fill sizes="(max-width: 700px) 86vw, (max-width: 1000px) 65vw, 46vw" />
               <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             </div>
             <h3>{program.name}</h3>
@@ -91,37 +93,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <a href="#enquire" className={styles.textLink}>Talk to admissions <ArrowRight size={18} /></a>
       </section>
 
-      <section className={styles.lab} aria-labelledby="lab-title">
-        <div className={`container-page ${styles.block}`}>
-          <div className={styles.labIntro}>
-          <div className={styles.label}>Inside laboratory science</div>
-          <h2 id="lab-title">Curiosity is where <em>progress begins.</em></h2>
-          <p className={styles.credit}>Illustrations of scientific fields. Program coverage varies. Ask admissions for syllabus details.</p>
-          </div>
-          <div className={styles.gallery}>
-            {subjects.map(([subject, file, alt, description], index) =>
-              <figure key={file}>
-                <Image src={`/images/courses/${file}.webp`} alt={alt} fill sizes="(max-width: 700px) 100vw, 65vw" />
-                <figcaption><span aria-hidden="true">0{index + 1} / 04</span><h3>{subject}</h3><p>{description}</p></figcaption>
-              </figure>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className={`container-page ${styles.block} ${styles.split}`} id="about" aria-labelledby="why-title">
-        <div>
-          <div className={styles.label}>Why choose ALS?</div>
-          <h2 id="why-title">A clearer path from learning <em>to preparation.</em></h2>
-          <p>Keep your laboratory science learning connected, from the subjects you study to the practice you complete.</p>
-          <a href="#enquire" className={styles.textLink}>Find your way forward <ArrowRight size={18} /></a>
-        </div>
-        <div className={styles.path}>
-          <details open><summary><BookOpen /> Learning with a subject focus <Plus /></summary><p>Follow the subjects and resources included in your program, with your assigned learning organised in one workspace.</p></details>
-          <details><summary><CalendarCheck /> A batch to learn with <Plus /></summary><p>Access the classes scheduled for your enrollment and keep track of your upcoming learning sessions.</p></details>
-          <details><summary><Check /> Practice you can reflect on <Plus /></summary><p>Complete published assessments, review available results and use them to guide your next study session.</p></details>
-        </div>
-      </section>
+      <Laboratory />
+      <PortalShowcase />
       <section className={styles.journey} id="how-it-works" aria-labelledby="how-title">
         <div className={`container-page ${styles.block}`}>
           <div className={styles.label}>Learning, with purpose.</div>
@@ -139,7 +112,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           </div>
           <article>
             <video controls preload="none" playsInline poster="/images/nayana-student-story.jpg" aria-label="Nayana’s student testimonial"><source src="/videos/nayana-student-story.mp4" type="video/mp4" />Your browser does not support video playback. <a href="/videos/nayana-student-story.mp4">Download Nayana’s video</a>.</video>
-            <div><h3>Meet Nayana.</h3><p>Hear Nayana share her experience in her own words.</p></div>
+            <div><span className={styles.storyLabel}>ALS student</span><h3>Meet Nayana.</h3><p>Hear Nayana share her experience in her own words.</p></div>
           </article>
         </div>
       </section>
@@ -147,7 +120,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         {[
           ["Who can join ALS programs?", "Eligibility can vary by program. Share your interests and background with admissions to discuss the right option for you."],
           ["How do admissions work?", "Send an enquiry and the admissions team can discuss program details, available batches and the next steps with you."],
-          ["Are live classes and recordings available?", "Students can access the live classes scheduled for their batch and published recordings available to their enrollment. Availability depends on the program."],
+          ["Are live classes and recordings available?", "Ask admissions about current availability for your program and batch before enrolling."],
           ["How are batches assigned?", "The ALS team will discuss available batches and enrollment details during the admissions process."],
           ["How do I access classes and materials?", "After enrollment, sign in to your student account to find your assigned courses, classes and learning resources."]
         ].map(([question, answer]) => <details key={question} ><summary>{question}<Plus size={19} aria-hidden="true" /></summary><p>{answer}</p></details>)}
@@ -161,12 +134,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           {[0, 1].map(copy => (
             <div key={copy}>
               <Microscope /> Laboratory science <Dna /> Guided learning
-              <FlaskConical /> Exam practice <BookOpen /> Live classes
+              <FlaskConical /> Exam practice <BookOpen /> Study resources
             </div>
           ))}
         </div>
       </div>
-      <section className={styles.closing} id="contact" aria-labelledby="contact-title"><Image src="/images/als-editorial-lab.webp" fill alt="Illustrative laboratory workbench" sizes="100vw" /><div className={`container-page ${styles.closingInner}`}><div><div className={styles.label}>ALS admissions</div><h2 id="contact-title">Your next chapter starts with a conversation.</h2><p>Have a question about studying with ALS? Start with an enquiry.</p></div><a href="#enquire" className={styles.primaryLink}>Contact admissions <ArrowRight size={18} aria-hidden="true" /></a></div></section>
+      <section className={styles.closing} id="contact" aria-labelledby="contact-title"><Image src="/images/als-editorial-lab.webp" fill alt="Illustrative laboratory workbench" sizes="100vw" /><div className={`container-page ${styles.closingInner}`}><div><div className={styles.label}>ALS admissions</div><h2 id="contact-title">Your next chapter starts with <em>a conversation.</em></h2><p>Have a question about studying with ALS? Start with an enquiry.</p></div><a href="#enquire" className={styles.primaryLink}>Enquire with admissions <ArrowRight size={18} aria-hidden="true" /></a></div></section>
     </main>
     <footer className={styles.footer}><div className="container-page"><div className={styles.footerInner}><ALSLogo /><nav aria-label="Footer navigation" className={styles.footerLinks}><a href="#courses">Programs</a><a href="#about">Why ALS</a><a href="#how-it-works">How it works</a><a href="#student-stories">Student stories</a><a href="#faq">FAQs</a><a href="#enquire">Admissions enquiry</a><a href="/login">Student & staff sign in</a></nav></div><p className={styles.footerNote}>Academy for Laboratory Science · Learning resources and class access depend on your program and enrollment.<a href="#main-content">Back to top <ArrowUp size={16} aria-hidden="true" /></a></p></div></footer>
   </div>;
