@@ -22,18 +22,18 @@ jobs:
           "$RUNNER_TEMP/supabase" --version
           "$RUNNER_TEMP/supabase" migration new --help
       - name: Generate empty staging migration in disposable workspace
-        if: github.event.before == '78254c4953c50d1480b49427eda296b58819f2ab'
+        if: github.event.before == '6f191dc6c52c23a1cc58eebb96f61e7d6de0bdd2'
         shell: bash
         run: |
           set -euo pipefail
           workdir="$(mktemp -d "$RUNNER_TEMP/migration.XXXXXXXX")"
           cd "$workdir"
           mkdir -p supabase/migrations
-          "$RUNNER_TEMP/supabase" migration new als_staging_media_journal
-          files=(supabase/migrations/*_als_staging_media_journal.sql)
+          "$RUNNER_TEMP/supabase" migration new als_legacy_media_quarantine
+          files=(supabase/migrations/*_als_legacy_media_quarantine.sql)
           test "${#files[@]}" -eq 1
           test -f "${files[0]}"
           name="$(basename "${files[0]}")"
-          [[ "$name" =~ ^[0-9]{14}_als_staging_media_journal\.sql$ ]]
+          [[ "$name" =~ ^[0-9]{14}_als_legacy_media_quarantine\.sql$ ]]
           printf 'CLI_GENERATED_NAME=%s\n' "$name"
           sha256sum "${files[0]}"
