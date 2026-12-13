@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ALSLogo } from "@/components/shared/als-logo";
@@ -31,7 +32,7 @@ export function LegalPage({ page, intro, sections }: {
   }];
   return <div className={styles.page}>
     <a className={styles.skip} href="#main-content">Skip to policy</a>
-    <header className={styles.top}><div className="container-page"><ALSLogo /><a href="/">Back to home</a></div></header>
+    <header className={styles.top}><div className="container-page"><ALSLogo /><Link href="/" prefetch={false}>Back to home</Link></div></header>
     <main id="main-content">
       <div className={styles.mast}><div className="container-page">
         <div className={styles.date}>ALS Academy · Updated <time dateTime="2026-12-13">13 December 2026</time></div>
