@@ -1,5 +1,7 @@
 "use client";
 
+import { FormNotice } from "@/components/legal/legal-links";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
@@ -99,6 +101,7 @@ export function PublicRegistration({ programs, unavailable, initialProgram }: { 
       {step === 3 && <><dl className={styles.review}>{[["Name", answers.fullName], ["Email", answers.email], ["Phone / WhatsApp", answers.phone], ["Qualification", answers.qualification], ["Institution", answers.institution], ["Program", program], ...(answers.preferredBatch ? [["Preferred batch", answers.preferredBatch]] : []), ...(answers.guardian ? [["Guardian", answers.guardian]] : []), ...(answers.address ? [["Address", answers.address]] : []), ...(answers.additional ? [["Additional information", answers.additional]] : [])].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p className={styles.hint}>Use Back to make changes before submitting.</p><label className={styles.consent}><input type="checkbox" checked={answers.consent} onChange={event => update("consent", event.target.checked)} aria-invalid={!!errors.consent} /> <span>I consent to ALS processing my application and contacting me about admission.</span></label>{errors.consent && <small className={styles.error}>{errors.consent}</small>}</>}
       <label className={styles.honeypot} aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={event => setWebsite(event.target.value)} /></label>
       {formError && <p className={styles.formError} role="alert">{formError}</p>}
+      {(step === 0 || step === 3) && <FormNotice registration />}
       <div className={styles.actions}>{step > 0 && <button type="button" onClick={() => move(step - 1)} disabled={pending} className={styles.secondary}><ArrowLeft size={17} aria-hidden="true" /> Back</button>}<button type="submit" className={styles.primary} disabled={pending || linkLoading || linkFailed || (step === 2 && (unavailable || !programs.length))}>{pending ? "Submitting…" : step === 3 ? "Submit application" : "Continue"} {!pending && <ArrowRight size={17} aria-hidden="true" />}</button></div>
     </form>
   </section>;
