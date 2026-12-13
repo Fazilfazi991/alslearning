@@ -1,3 +1,4 @@
+import { LegalNav } from "@/components/legal/legal-links";
 import Image from "next/image";
 import { ArrowRight, BookOpen, Check, ClipboardCheck, FileText, LibraryBig, Plus, Microscope, FlaskConical, Dna, Pause, Play, ArrowUp, ArrowUpRight } from "lucide-react";
 import { PublicHeader } from "@/components/shared/public-header";
@@ -141,6 +142,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </div>
       <section className={styles.closing} id="contact" aria-labelledby="contact-title"><Image src="/images/als-editorial-lab.webp" fill alt="Illustrative laboratory workbench" sizes="100vw" /><div className={`container-page ${styles.closingInner}`}><div><div className={styles.label}>ALS admissions</div><h2 id="contact-title">Your next chapter starts with <em>a conversation.</em></h2><p>Have a question about studying with ALS? Start with an enquiry.</p></div><a href="#enquire" className={styles.primaryLink}>Enquire with admissions <ArrowRight size={18} aria-hidden="true" /></a></div></section>
     </main>
-    <footer className={styles.footer}><div className="container-page"><div className={styles.footerInner}><ALSLogo /><nav aria-label="Footer navigation" className={styles.footerLinks}><a href="#courses">Programs</a><a href="#about">Why ALS</a><a href="#how-it-works">How it works</a><a href="#student-stories">Student stories</a><a href="#faq">FAQs</a><a href="#enquire">Admissions enquiry</a><a href="/login">Student & staff sign in</a></nav></div><p className={styles.footerNote}>Academy for Laboratory Science · Learning resources and class access depend on your program and enrollment.<a href="#main-content">Back to top <ArrowUp size={16} aria-hidden="true" /></a></p></div></footer>
+    <footer className={styles.footer}><div className="container-page"><div className={styles.footerInner}><ALSLogo /><nav aria-label="Footer navigation" className={styles.footerLinks}><a href="#courses">Programs</a><a href="#about">Why ALS</a><a href="#how-it-works">How it works</a><a href="#student-stories">Student stories</a><a href="#faq">FAQs</a><a href="#enquire">Admissions enquiry</a><a href="/login">Student & staff sign in</a></nav></div><LegalNav /><p className={styles.footerNote}>Academy for Laboratory Science · Learning resources and class access depend on your program and enrollment.<a href="#main-content">Back to top <ArrowUp size={16} aria-hidden="true" /></a></p></div></footer>
   </div>;
 }
