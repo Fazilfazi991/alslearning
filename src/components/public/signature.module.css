@@ -1,22 +1,28 @@
 /* The plate and the lens share one coordinate system, including when cropped. */
-.index { position:sticky; top:110px }
+
+.index { align-self:center }
 .index h2 { font-size:clamp(34px,3.5vw,54px); max-width:14ch }
-.index p,.index small { color:#e5d6e5; line-height:1.65; display:block; max-width:40ch }
-.index p { margin:20px 0; font-size:15px }
+.index p,.index small { color:#e5d6e5; line-height:1.6; display:block; max-width:42ch }
+.index p { margin:16px 0; font-size:15px }
 .index small { font-size:12px }
-.index nav { margin:24px 0; position:relative; border-left:2px solid #ffffff24 }
-.index nav::before { content:""; position:absolute; left:-2px; top:0; width:2px; height:100%; background:var(--rose); transform:scaleY(var(--read,0)); transform-origin:top }
-.index a { display:flex; align-items:center; gap:15px; padding:12px 16px; color:#cebbce; font-size:16px; font-weight:600; min-height:48px }
-.index a span,.tools>span { font-size:12px; letter-spacing:.12em; font-variant-numeric:tabular-nums }
-.index a[aria-current],.index a:hover { color:var(--rose); transform:translateX(8px) }
-.index a[aria-current]::after { content:""; width:24px; height:1px; background:currentColor }
-.anchor { scroll-margin-top:144px; align-self:start }
-.plates { grid-template-columns:minmax(0,1fr); min-width:0; display:grid; gap:64px }
-.plate { position:sticky; top:105px; scroll-margin-top:110px; overflow:hidden; border-radius:20px; background:#39233c; box-shadow:0 -12px 38px #1e122b66; border:1px solid #ffffff22 }
-.plate:nth-of-type(2) { top:116px }
-.plate:nth-of-type(3) { top:127px }
-.plate:nth-of-type(4) { top:138px }
-.field { position:relative; isolation:isolate; height:clamp(295px,43vh,530px); overflow:hidden; --radius:clamp(68px,8.2vw,134px) }
+.disciplines { display:grid; margin:26px 0; border-top:1px solid #ffffff26 }
+.disciplines button {
+  display:flex; gap:16px; align-items:center; text-align:left; font-size:clamp(15px,1.38vw,21px);
+  font-weight:650; min-height:58px; padding:12px 2px; color:#dbcddd; border-bottom:1px solid #ffffff26;
+}
+.disciplines button span,.position { color:var(--rose); font-size:12px; font-weight:700; letter-spacing:.12em; font-variant-numeric:tabular-nums }
+.disciplines button::after { content:""; margin-left:auto; width:9px; height:9px; flex:none; transform:rotate(45deg); border-top:2px solid; border-right:2px solid; opacity:.45 }
+.disciplines [aria-pressed=true] { color:white; border-color:var(--rose); background:linear-gradient(90deg,#a4226c55,transparent); padding-inline:14px }
+.disciplines [aria-pressed=true]::after { opacity:1; color:var(--rose) }
+.plate { min-width:0; align-self:center; overflow:hidden; border-radius:20px; background:#39233c; box-shadow:0 28px 56px -24px #130b19; border:1px solid #ffffff30 }
+.field img { opacity:0 }
+.field img.selected { opacity:1 }
+.gauge { height:3px; background:#ffffff27; margin:-12px calc(-1 * clamp(18px,2.6vw,42px)) 10px }
+.gauge span { display:block; height:100%; background:var(--rose); transform-origin:left }
+.readout { display:grid; align-items:center; grid-template-columns:1fr auto; gap:14px; min-height:154px }
+.browse { display:flex; gap:6px }
+.browse button { border-radius:50%; display:grid; place-items:center; width:44px; height:44px; color:var(--rose); background:#ffffff12 }
+.field { position:relative; isolation:isolate; height:clamp(310px,44vh,510px); overflow:hidden; --radius:clamp(68px,8.2vw,134px) }
 .field img { object-fit:cover; pointer-events:none }
 .field>img { filter:saturate(.8) brightness(.8) }
 .aim,.magnified { position:absolute; inset:0; width:100%; height:100%; display:block; overflow:hidden }
@@ -36,34 +42,40 @@
 .tools output { text-align:center; width:44px; font-size:15px; font-variant-numeric:tabular-nums }
 .plate h3 { font-size:clamp(28px,3vw,48px); line-height:1.1; letter-spacing:-.035em; margin:9px 0 12px }
 .plate p { color:#f0ddea; line-height:1.6; max-width:54ch; font-size:16px }
-.plate:nth-of-type(2) .reticle::before { transform:rotate(5deg) }
-.plate:nth-of-type(3) .reticle::before { transform:rotate(3deg) }
-.plate:nth-of-type(4) .reticle::before { transform:rotate(7deg) }
+
+
+
+
 @media(max-width:999px) {
   .index h2 { font-size:32px }
-  .index a { font-size:14px; gap:9px; padding:10px }
-  .index nav { margin:16px 0 }
   .plate h3 { font-size:29px }
   .plate p { font-size:15px }
-}
-@media(max-height:790px),(max-width:700px),(prefers-reduced-motion:reduce) {
-  .plates .plate,.index { position:relative; top:auto }
+  .browse { flex-direction:column }
+  .readout { min-height:180px }
+  .disciplines button { font-size:15px; gap:8px }
 }
 @media(max-width:700px) {
-  .index h2 { font-size:36px }
-  .index nav { display:grid; grid-template-columns:1fr 1fr; border-left:none; padding-bottom:8px; border-bottom:2px solid #ffffff35 }
-  .index nav::before { width:100%; height:2px; top:auto; bottom:-2px; left:0; transform:scaleX(var(--read,0)); transform-origin:left }
-  .index a { align-items:baseline; padding:10px 0; font-size:14px; gap:6px }
-  .index a[aria-current],.index a:hover { transform:none }
-  .index a[aria-current]::after { display:none }
-  .plates { gap:28px; margin-top:26px }
-  .anchor,.plate { scroll-margin-top:80px }
-  .field { height:clamp(236px,72vw,335px); --radius:clamp(58px,18vw,86px) }
+  .index h2 { font-size:34px }
+  .index p { font-size:14px; margin:12px 0 }
+  .index small { font-size:12px; margin-bottom:16px }
+  .disciplines { margin:16px 0 10px; grid-template-columns:1fr 1fr; gap:6px; border:0 }
+  .disciplines button,.disciplines [aria-pressed=true] { font-size:13px; min-height:52px; padding:5px 9px; line-height:1.35; border:1px solid #ffffff33; border-radius:9px; gap:6px }
+  .disciplines [aria-pressed=true] { border-color:var(--rose); background:var(--berry-dark) }
+  .disciplines button::after { display:none }
+  .disciplines button span { font-size:10px }
+  .field { height:clamp(212px,60vw,350px); --radius:clamp(54px,16vw,86px) }
+  .plate figcaption { padding:12px 16px 18px }
   .tools { gap:3px }
   .tools>span { font-size:10px }
-  .plate figcaption { padding:12px 16px 24px }
+  .gauge { margin-inline:-16px }
+  .readout { min-height:188px; display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; gap:0 }
+  .plate h3 { font-size:23px; margin:8px 0 }
+  .plate p { font-size:14px }
+  .browse { flex-direction:row; margin-top:12px; justify-content:space-between }
+  .browse button { width:48%; border-radius:8px; font-size:13px; display:flex; align-items:center; justify-content:center }
+  .browse button:first-child::after { content:"Previous" }
+  .browse button:last-child::before { content:"Next" }
 }
-
 /* Editorial introduction and a local, synthetic Student Portal */
 .lead,.workspace { display:grid; align-items:center; gap:6% }
 .lead { grid-template-columns:57% 37%; align-items:end }
@@ -81,7 +93,7 @@
 .tabs { padding:0 24px; gap:24px; background:white; border-bottom:1px solid var(--line) }
 .tabs button { min-height:54px; gap:8px; font-size:14px; font-weight:700; color:#645868; border-bottom:3px solid transparent }
 .tabs [aria-pressed=true] { border-color:var(--berry); color:var(--berry) }
-.content { margin:22px; background:white; border:1px solid var(--line); border-radius:14px; padding:24px; min-height:350px }
+.content { margin:22px; background:white; border:1px solid var(--line); border-radius:14px; padding:24px; min-height:366px }
 .content p { font-size:15px }
 .content h3 { font-size:clamp(20px,2vw,29px); letter-spacing:-.03em; margin:10px 0; line-height:1.25 }
 .content strong { color:var(--berry); font-size:13px }
@@ -122,20 +134,30 @@
   .note { padding:12px }
   .banner { padding:18px }
 }
+@keyframes refocus { from { scale:.88; transform-origin:top left; opacity:.65 } to { scale:1; transform-origin:top left } }
 @keyframes slideOpen { from { transform:translateY(18px); opacity:.48 } }
 @keyframes fill { from { transform:scaleX(0) } }
 @keyframes develop { from { clip-path:inset(10% 8% 0 round 64px); scale:.96 } to { clip-path:inset(0 round 18px); scale:1 } }
 @media(prefers-reduced-motion:no-preference) {
-  .index a,.tools button,.tabs button,.lessons button,.answer { transition:color 200ms,background 200ms,transform 300ms var(--ease) }
-  .magnified img { transition:transform 240ms var(--ease) }
+  .disciplines button,.browse button,.tools button,.tabs button,.lessons button,.answer { transition:color 200ms,background 200ms,transform 300ms var(--ease) }
+  .field img { transition:opacity 380ms ease,transform 260ms var(--ease) }
+  .reticle { animation:refocus 450ms var(--ease) }
+  .readout :is(h3,p) { animation:slideOpen 320ms var(--ease) }
+  .gauge span { transition:transform 440ms var(--ease) }
+  .tools button:active,.browse button:active { transform:scale(.92) }
+  .tabs button { transition:color 220ms,background-color 220ms,border-color 220ms }
+  .content { transform-origin:top center }
+  .device:focus-within { box-shadow:0 26px 60px -25px #57204366 }
+  .device { transition:box-shadow 340ms ease }
+  .answer[aria-pressed=true] svg { animation:slideOpen 260ms var(--ease) }
   .content,.note,.explanation { animation:slideOpen 400ms var(--ease) }
   .progress span { animation:fill 720ms var(--ease) }
   @supports(animation-timeline:view()) {
-    .plate { animation:develop linear both; animation-timeline:view(); animation-range:entry 0% entry 55% }
+    .plate { animation:develop linear both; animation-timeline:view(); animation-range:entry 0% entry 34% }
     .device { animation:slideOpen linear both; animation-timeline:view(); animation-range:entry 0% entry 42% }
   }
 }
 @media(hover:hover) and (pointer:fine) {
-  .tools button:enabled:hover { color:var(--plum); background:var(--rose) }
+  .browse button:hover,.tools button:enabled:hover { color:var(--plum); background:var(--rose) }
   .tabs button:hover,.lessons button:hover,.answer:hover { color:var(--berry-dark); background:#fcf4f8 }
 }

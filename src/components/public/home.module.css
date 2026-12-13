@@ -207,7 +207,7 @@
 .notice { margin-block:32px 12px; padding:24px; border-left:3px solid var(--berry); background:var(--pink) }
 
 /* Laboratory plates */
-.lab { background:#25172b; color:white }
+.lab { background:radial-gradient(ellipse at 85% 0%,#49203f,transparent 65%),#25172b; color:white }
 .lab .label,.lab em,.stories em,.stories .label,.closing .label { color:var(--rose) }
 .journey h2 { max-width:18ch }
 .storyGrid h3 { font-size:clamp(1.65rem,2.6vw,2.6rem); letter-spacing:-.035em; line-height:1.15 }
@@ -226,7 +226,7 @@
 .storyGrid article { position:relative; isolation:isolate; display:flex; align-items:center; gap:26px }
 .storyGrid article::before { content:""; position:absolute; inset:6% 0 6% -7%; z-index:-1; border:1px solid #ffffff55; border-radius:50%; transform:rotate(-28deg) }
 .storyGrid video { width:54%; aspect-ratio:9/16; border-radius:18px; background:#201422; box-shadow:0 28px 46px -18px #18071b99 }
-.storyGrid article div { background:#fff; color:var(--plum); border-radius:14px; padding:26px; margin-left:-30px; z-index:1; transform:translateY(42%); pointer-events:none }
+.storyGrid article div { background:#fff; color:var(--plum); border-radius:14px; padding:26px; margin-left:-36px; z-index:1; transform:translateY(36%); box-shadow:0 20px 40px -22px #15091b99; pointer-events:none }
 .storyGrid article p { font-size:14px; margin-top:10px }
 .storyGrid h2+p,.closing p { color:#f6e8f2 }
 .storyGrid .textLink { color:white }
@@ -238,7 +238,7 @@
 .closingInner { padding-block:clamp(66px,8vw,132px) }
 .closingInner h2 { max-width:18ch }
 .closingInner .primaryLink { background:white; color:var(--berry-dark); margin-top:12px }
-.footer { background:#211a2b; color:white; padding:38px 0 20px }
+.footer { background:#211a2b; color:white; padding:56px 0 24px }
 .footer img { border-radius:50%; background:white }
 .footerInner,.footerLinks,.footerNote { display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; justify-content:space-between }
 .footerLinks a,.footerNote a { font-size:13px; color:white }
@@ -272,7 +272,7 @@
   .highlights>div>div { padding-inline:16px; flex-direction:column; gap:10px }
   .heading,.split,.storyGrid { gap:32px }
   .storyGrid article { flex-direction:column; gap:18px }
-  .storyGrid article div { margin:0; transform:none; background:none; color:white; padding:0; text-align:center }
+  .storyGrid article div { margin:0; transform:none; background:none; color:white; padding:0; text-align:center; box-shadow:none }
   .storyGrid article p { color:var(--rose); margin:6px 0 0 }
   .storyGrid video { width:75% }
   .storyGrid article::before { inset:0 5% 13% }
@@ -330,8 +330,8 @@
   @media(hover:hover) and (pointer:fine) {
     .program { transition:transform 320ms var(--ease),box-shadow 320ms ease }
     .program:hover { transform:translateY(-6px); box-shadow:0 16px 24px -18px #311a3455 }
-    .program:hover img { transform:scale(1.07) }
-    .program:hover svg { transform:translate(3px,-3px) }
+    .program:is(:hover,:focus-within) img { transform:scale(1.07) }
+    .program:is(:hover,:focus-within) svg { transform:translate(3px,-3px) }
     .primaryLink:hover svg,.textLink:hover svg { transform:translateX(4px) }
     .track:hover { animation-play-state:paused }
   }
@@ -343,7 +343,7 @@
 /* Cover and admissions desk */
 .heroGrid { position:relative; display:grid; grid-template-columns:45% 55%; align-items:center; padding-block:44px 36px }
 .heroCopy h1 { font-size:clamp(64px,6.2vw,96px); line-height:1.02; letter-spacing:-.04em; word-spacing:normal }
-.heroCopy h1 span { display:block; overflow:clip; padding-bottom:.15em; margin-bottom:-.15em }
+.heroCopy h1 span { display:block; overflow:visible; padding-bottom:.15em; margin-bottom:-.15em }
 .heroCopy h1 :is(b,em) { display:block; font-weight:inherit }
 .heroCopy h1 span:nth-child(2) b { font-weight:500 }
 .heroCopy p { max-width:415px }
@@ -387,7 +387,7 @@
 .meter span { display:block; height:100%; width:33.333%; background:var(--berry); transform:translateX(calc(var(--rail-position,0) * 200%)) }
 
 /* Each discipline takes the foreground in the same viewing area. */
-.lab>div { display:grid; grid-template-columns:34% 60%; gap:6%; align-items:start }
+.lab>div { display:grid; grid-template-columns:34% 60%; gap:6%; align-items:center; padding-block:clamp(52px,6vw,96px) }
 .storyGrid h3 { font-size:clamp(32px,3.8vw,64px); line-height:1.08; letter-spacing:-.04em }
 .storyGrid h3 { font-size:clamp(26px,2.6vw,42px) }
 
@@ -446,12 +446,12 @@
   .detail p { font-size:16px }
   .detail a { margin:0; justify-self:start }
 }
-@keyframes headline { from { transform:translateY(94%) } }
-@keyframes follow { from { transform:translateY(22px); opacity:.22 } }
+@keyframes headline { from { transform:translateX(12px); opacity:.84 } }
+@keyframes follow { from { transform:translateY(12px); opacity:.68 } }
 @keyframes floatCover { from { translate:0 0 } to { translate:0 9% } }
-@keyframes aperture { from { clip-path:ellipse(42% 43% at 58% 49%) } to { clip-path:ellipse(85% 86% at 58% 49%) } }
+@keyframes aperture { from { clip-path:ellipse(55% 56% at 54% 48%) } to { clip-path:ellipse(85% 86% at 58% 49%) } }
 @keyframes settlePhoto { from { scale:1.16 } to { scale:1 } }
-@keyframes arriveLens { from { transform:translate(36%,-48%) scale(.52) rotate(-36deg) } }
+@keyframes arriveLens { from { transform:translate(19%,-22%) scale(.82) rotate(-18deg) } }
 @keyframes titleWipe { from { clip-path:inset(0 100% 0 0); transform:translateX(-16px) } to { clip-path:inset(0) } }
 @keyframes cardPhoto { from { transform:scale(1.13) translateX(-3%) } }
 
@@ -460,10 +460,10 @@
 @keyframes turn { from { transform:rotate(-8deg) translateX(-10%) } }
 @keyframes spotlight { from { transform:translateX(40%) translateY(65%) } }
 @media(prefers-reduced-motion:no-preference) {
-  .heroCopy h1 :is(b,em) { animation:headline 820ms var(--ease) backwards }
+  .heroCopy h1 :is(b,em) { animation:headline 700ms var(--ease) backwards }
   .heroCopy h1 span:nth-child(2) b { animation-delay:120ms }
   .heroCopy h1 span:nth-child(3) em { animation-delay:235ms }
-  .heroCopy h1 span:nth-child(4) em { animation-delay:350ms }
+  .heroCopy h1 span:nth-child(4) em { animation-delay:270ms }
   .heroCopy p,.actions,.trust { animation:follow 680ms var(--ease) 440ms backwards }
   .actions { animation-delay:540ms }
   .trust { animation-delay:640ms }
@@ -495,7 +495,7 @@
     }
   }
   @media(max-width:700px) {
-    .heroCopy h1 :is(b,em) { animation-name:follow }
+    .heroCopy h1 :is(b,em) { animation-duration:540ms }
     .storyGrid article div,.storyGrid video { animation:none }
   }
 }
@@ -505,6 +505,7 @@
 .program:focus-within a,.program:hover a { color:var(--berry-dark) }
 .storyLabel { text-transform:uppercase; font-size:11px; letter-spacing:.13em; font-weight:800; color:var(--berry); display:block; margin-bottom:8px }
 .storyGrid video { outline:1px solid #ffffff55; outline-offset:6px }
+.storyGrid video:focus-visible { outline:3px solid white }
 .closing h2 em { color:var(--rose) }
 .closingInner .primaryLink:hover { background:var(--rose) }
 @media(max-width:999px) {
@@ -517,4 +518,51 @@
 @media(prefers-reduced-motion:no-preference) {
   .program a svg { transition:transform 320ms var(--ease) }
   .admissions .wizard { transition:box-shadow 320ms ease }
+}
+
+.lens::before {
+  content:""; position:absolute; inset:-9px; border-radius:50%;
+  background:repeating-conic-gradient(#fff 0deg 1deg,transparent 1deg 9deg);
+  mask:radial-gradient(closest-side,transparent calc(100% - 6px),black calc(100% - 5px));
+}
+.lens:focus-visible { border-radius:50%; outline-color:var(--berry-dark)!important; outline-offset:12px!important }
+.route button[aria-pressed=true] span { box-shadow:0 0 0 9px #a4226c17,0 14px 28px -12px #83005388 }
+.route button[aria-pressed=true] { text-decoration:underline; text-underline-offset:7px; text-decoration-thickness:2px }
+.detail { box-shadow:0 14px 34px -24px #57204345 }
+.closingInner h2 { max-width:17ch }
+.closingInner p { max-width:45ch }
+.footerInner { align-items:flex-start }
+.footerInner>div p { color:#e6d3de; margin-top:16px; font-size:13px }
+.footer :global(.text-muted) { color:#e6d3de }
+.footerLinks { display:grid; grid-template-columns:repeat(3,auto); gap:clamp(32px,6vw,96px); align-items:start }
+.footerLinks strong { display:block; color:var(--rose); font-size:11px; text-transform:uppercase; letter-spacing:.12em; margin-bottom:8px }
+.footerLinks a { display:flex; min-height:44px; font-size:14px; font-weight:550 }
+.footerNote { margin-top:32px }
+@media(max-width:999px) {
+  .footerLinks { width:100%; margin-top:20px }
+}
+@media(max-width:700px) {
+  .footer { padding:40px 0 20px }
+  .footerLinks { grid-template-columns:1fr 1fr; gap:20px 12px }
+  .footerLinks>div:last-child { grid-column:1/-1; border-top:1px solid #ffffff30; padding-top:20px }
+  .footerLinks a { font-size:13px }
+  .route button[aria-pressed=true] { text-decoration:none }
+  .lens::before { inset:-5px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .lens::before { transition:transform 780ms var(--ease) }
+  .lens:is(:hover,:focus-visible)::before { transform:rotate(38deg) }
+  .lens>svg { transition:transform 320ms var(--ease) }
+  .lens:is(:hover,:focus-visible)>svg { transform:scale(1.12) }
+  .programImage span { transition:transform 360ms var(--ease) }
+  .program:is(:hover,:focus-within) .programImage span { transform:translateY(5px) }
+  .footerLinks a { transition:color 180ms,transform 240ms var(--ease) }
+  .footerLinks a:is(:hover,:focus-visible) { color:var(--rose); transform:translateX(4px) }
+}
+.detail progress { display:block; width:100%; height:4px; margin-top:9px; accent-color:var(--berry); border:none; background:#f6e5ef }
+.detail progress::-webkit-progress-bar { background:#f6e5ef }
+.detail progress::-webkit-progress-value { background:var(--berry) }
+.detail progress::-moz-progress-bar { background:var(--berry) }
+@media(prefers-reduced-motion:no-preference) {
+  .detail progress::-webkit-progress-value { transition:width 400ms var(--ease) }
 }

@@ -14,7 +14,7 @@ export function LearningPath() {
   const [active, setActive] = useState(0);
   const stage = stages[active];
   return <div className={styles.pathway}>
-    <div className={styles.route}>
+    <div className={styles.route} role="group" aria-label="Explore admissions steps">
       <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
         <path pathLength="100" d="M0 50 C180 190 310 -90 500 50 S820 -90 1000 50" />
         <path pathLength="100" strokeDasharray="100" strokeDashoffset={100 - active * 50}
@@ -30,7 +30,7 @@ export function LearningPath() {
     </div>
     <div id="stage-detail" aria-live="polite" aria-atomic="true" className={styles.detail}>
       <div key={stage.title}>
-        <span>Step {active + 1} of 3</span>
+        <span>Step {active + 1} of 3<progress aria-label="Admissions step" value={active + 1} max={3} /></span>
         <p>{stage.copy}</p>
         <a className={styles.primaryLink} href={stage.href}>{stage.action} <ArrowRight size={18} /></a>
       </div>
