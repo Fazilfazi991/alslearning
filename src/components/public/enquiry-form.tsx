@@ -1,5 +1,7 @@
 "use client";
 
+import { FormNotice } from "@/components/legal/legal-links";
+
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Compass, LockKeyhole, MessageCircle, UserRound } from "lucide-react";
 import { validateEnquiry } from "@/lib/enquiries-validation";
@@ -130,7 +132,9 @@ export function EnquiryForm({ programs, preview = false, unavailable = false, in
       </div>
       <div className={styles.honeypot} aria-hidden="true"><label htmlFor="enquiry-website">Website<input id="enquiry-website" name="website" tabIndex={-1} autoComplete="off" /></label></div>
       {error && <div className={styles.formError} role="alert" tabIndex={-1} ref={feedback}>{error}</div>}
+      {step === 3 && <FormNotice />}
       <div className={styles.wizardActions}>{step > 0 && <button type="button" className={styles.wizardBack} onClick={() => goTo(step - 1)} disabled={pending}><ArrowLeft size={17} aria-hidden="true" /> Back</button>}<button type="submit" className={styles.submit} disabled={!hydrated || pending || (preview && step === 3) || (step === 1 && (unavailable || programs.length === 0))}>{pending ? "Sending your enquiry…" : step === 3 ? (preview ? "Preview only" : "Submit enquiry") : step === 2 && !message.trim() ? "Skip for now" : "Next"}{!pending && <ArrowRight size={18} aria-hidden="true" />}</button></div>
+      {step === 0 && <FormNotice />}
       <p className={styles.privacy}><LockKeyhole size={13} aria-hidden="true" />{preview ? "Preview only. Use sample details. Nothing will be sent." : "Your details are shared with ALS admissions staff."}</p>
     </form>
   </section>;

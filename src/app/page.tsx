@@ -1,3 +1,4 @@
+import { LegalNav } from "@/components/legal/legal-links";
 import Image from "next/image";
 import { ArrowRight, BookOpen, Check, ClipboardCheck, FileText, LibraryBig, Plus, Microscope, FlaskConical, Dna, Pause, Play, ArrowUp, ArrowUpRight } from "lucide-react";
 import { PublicHeader } from "@/components/shared/public-header";
@@ -151,6 +152,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <div><strong>Get started</strong><a href="#enquire">Admissions enquiry</a><a href="/register">Student registration</a><a href="/login">Student &amp; staff sign in</a></div>
           </nav>
         </div>
+        <LegalNav />
         <p className={styles.footerNote}>Learning resources and class access depend on your program and enrollment.<a href="#main-content">Back to top <ArrowUp size={16} aria-hidden="true" /></a></p>
       </div>
     </footer>
