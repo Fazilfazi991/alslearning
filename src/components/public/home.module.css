@@ -436,9 +436,10 @@
 }
 @media(max-width:700px) {
   .heroGrid { grid-template-columns:1fr; gap:24px; padding-block:32px 20px }
-  .heroCopy h1 { font-size:clamp(36px,10.8vw,60px); line-height:1.1 }
-  .heroCopy h1 span { display:contents }
-  .heroCopy h1 :is(b,em) { display:inline-block }
+  .heroCopy h1 { font-size:clamp(31px,10.1vw,59px); line-height:1.1 }
+  .heroCopy h1 span { display:inline-block; vertical-align:top }
+  .heroCopy h1 span:nth-child(n+3) { display:block }
+  .heroCopy h1 :is(b,em) { display:block }
   .portrait { height:clamp(310px,88vw,455px); margin-left:5% }
   .window { border-radius:120px 18px 18px }
   .lens { left:-5%; bottom:12% }
