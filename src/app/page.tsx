@@ -5,6 +5,8 @@ import { ALSLogo } from "@/components/shared/als-logo";
 import { EnquiryForm } from "@/components/public/enquiry-form";
 import { getPublicEnquiryPrograms } from "@/lib/enquiries-server";
 import { ProgramRail } from "@/components/public/program-rail";
+import { LearningPath } from "@/components/public/learning-path";
+import portrait from "@/components/public/portrait-preview.module.css";
 import styles from "@/components/public/home.module.css";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +44,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <div className={`container-page ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
             <div className={styles.label}>Academy for Laboratory Science</div>
-            <h1 id="home-title">Build your future in <em>laboratory science.</em></h1>
+            <h1 id="home-title"><span><b>Build your</b></span>{" "}<span><b>future in</b></span>{" "}<span><em>laboratory</em></span>{" "}<span><em>science.</em></span></h1>
             <p>Learn with purpose through focused programs, live classes, recordings and exam practice at ALS.</p>
             <div className={styles.actions}>
               <a href="#enquire" className={styles.primaryLink}>Enquire now <ArrowRight size={18} /></a>
@@ -51,12 +53,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <div className={styles.trust}><span><Check /> Guided learning</span><span><Check /> Practice-led preparation</span></div>
           </div>
           <figure className={styles.portrait}>
-            <div className={styles.window}>
-              <Image src="/images/als-editorial-student.webp" alt="Laboratory science student working with a microscope" fill sizes="(max-width: 700px) 92vw, 40vw" preload />
+            <div className={`${styles.window} ${portrait.preview}`}>
+              <Image src="/images/als-editorial-student.webp" alt="Laboratory science student working with a microscope" fill sizes="(max-width: 700px) 100vw, 57vw" unoptimized preload />
             </div>
             <div className={styles.lens} aria-hidden="true"><Image src="/images/courses/microbiology-essentials.webp" alt="" fill sizes="130px" /></div>
             <figcaption>A closer look at learning <span> / </span> Illustrative image</figcaption>
           </figure>
+        </div>
+        <div className={`container-page ${styles.admissions}`}>
           <EnquiryForm programs={programs} unavailable={unavailable} initialProgram={initialProgram} />
         </div>
       </section>
@@ -89,17 +93,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       <section className={styles.lab} aria-labelledby="lab-title">
         <div className={`container-page ${styles.block}`}>
+          <div className={styles.labIntro}>
           <div className={styles.label}>Inside laboratory science</div>
           <h2 id="lab-title">Curiosity is where <em>progress begins.</em></h2>
+          <p className={styles.credit}>Illustrations of scientific fields. Program coverage varies. Ask admissions for syllabus details.</p>
+          </div>
           <div className={styles.gallery}>
-            {subjects.map(([subject, file, alt, description]) =>
+            {subjects.map(([subject, file, alt, description], index) =>
               <figure key={file}>
-                <Image src={`/images/courses/${file}.webp`} alt={alt} fill sizes="(max-width: 700px) 95vw, 55vw" />
-                <figcaption><h3>{subject}</h3><p>{description}</p></figcaption>
+                <Image src={`/images/courses/${file}.webp`} alt={alt} fill sizes="(max-width: 700px) 100vw, 65vw" />
+                <figcaption><span aria-hidden="true">0{index + 1} / 04</span><h3>{subject}</h3><p>{description}</p></figcaption>
               </figure>
             )}
           </div>
-          <p className={styles.credit}>Illustrations of scientific fields. Program coverage varies. Ask admissions for syllabus details.</p>
         </div>
       </section>
 
@@ -120,11 +126,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <div className={`container-page ${styles.block}`}>
           <div className={styles.label}>Learning, with purpose.</div>
           <h2 id="how-title">From your first question <em>to your first class.</em></h2>
-          <ol className={styles.steps}>
-            <li><span>01</span><h3>Tell us your goals</h3><p>Choose a program and share any questions.</p><a href="#enquire">Start an enquiry <ArrowRight /></a></li>
-            <li><span>02</span><h3>Connect with admissions</h3><p>Discuss program details and available batches with our team.</p><a href="#faq">Read the FAQs <ArrowRight /></a></li>
-            <li><span>03</span><h3>Start learning</h3><p>Sign in to access your assigned classes and resources.</p><a href="/login">Student sign in <ArrowRight /></a></li>
-          </ol>
+          <LearningPath />
         </div>
       </section>
       <section className={styles.stories} id="student-stories" aria-labelledby="stories-title">

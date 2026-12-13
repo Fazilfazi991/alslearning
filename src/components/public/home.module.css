@@ -148,21 +148,21 @@
 }
 .heading,.split,.storyGrid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(44px,7vw,120px) }
 .heading { align-items:end; margin-bottom:32px }
-.heading p,.split p,.storyGrid p,.steps p,.closing p,.program p,.heroCopy p,.notice {
+.heading p,.split p,.storyGrid p,.closing p,.heroCopy p,.notice {
   color:#635966; font-size:16px; line-height:1.75;
 }
 .heading p { max-width:520px }
 .split h2+p,.storyGrid h2+p,.closing h2+p { margin:24px 0 16px; max-width:450px }
-.textLink,.primaryLink,.steps a,.program a,.footer a {
+.textLink,.primaryLink,.footer a {
   display:inline-flex; align-items:center; gap:10px; min-height:46px; font-weight:750; font-size:14px;
 }
-.textLink,.steps a,.program a { color:var(--berry-dark) }
+.textLink { color:var(--berry-dark) }
 .primaryLink {
   background:var(--berry); color:white; border-radius:9px; padding:15px 22px;
   box-shadow:0 9px 20px -12px var(--berry-dark);
 }
 .primaryLink:hover { background:var(--berry-dark) }
-.textLink:hover,.steps a:hover,.footerLinks a:hover { text-decoration:underline; text-underline-offset:5px }
+.textLink:hover,.footerLinks a:hover { text-decoration:underline; text-underline-offset:5px }
 
 /* Full-width cover with a magnified specimen */
 .hero {
@@ -173,26 +173,12 @@
   content:""; position:absolute; width:54vw; aspect-ratio:1; border-radius:50%; right:20%; top:6%;
   border:1px solid #a4226c29; box-shadow:0 0 0 56px #ffffff33,0 0 0 57px #a4226c14;
 }
-.heroGrid { position:relative; display:grid; grid-template-columns:34fr 32fr 34fr; align-items:center; padding-block:56px }
 .heroCopy { position:relative; z-index:1; padding-block:26px }
-.heroCopy h1 { font-size:clamp(3.35rem,5vw,5.15rem); letter-spacing:-.04em; line-height:1.03; max-width:11ch; text-wrap:initial }
-.heroCopy h1 em { display:block }
 .heroCopy p { max-width:365px; margin:24px 22px 28px 0; font-size:17px }
 .actions,.trust,.trust span { display:flex; align-items:center; flex-wrap:wrap; gap:10px 20px }
 .trust { gap:8px 14px; margin-top:26px; color:#594353; font-size:12px; font-weight:600 }
 .trust span { gap:5px }
 .trust svg { width:15px; color:var(--berry) }
-.portrait { position:relative; height:clamp(540px,43vw,630px); margin-right:-5%; margin-left:-2%; align-self:center }
-.window { position:absolute; inset:0; overflow:hidden; border-radius:50% 50% 16px 16px / 37% 37% 16px 16px; background:var(--plum) }
-.window img { object-fit:cover; object-position:100% center }
-.window::after { content:""; position:absolute; inset:65% 0 0; background:linear-gradient(transparent,#211225db) }
-.portrait figcaption { position:absolute; bottom:24px; inset-inline:15% 12%; text-align:center; color:white; font-size:11px; font-weight:600 }
-.lens {
-  width:31%; aspect-ratio:1; position:absolute; left:-12%; bottom:11%;
-  border-radius:50%; border:5px solid white; box-shadow:0 12px 32px #311a3440;
-}
-.lens img { object-fit:cover; border-radius:50% }
-.lens::after { content:""; position:absolute; inset:-13px; border:1px solid white; border-radius:50% }
 .hero .wizard,.hero .success { position:relative; padding:clamp(20px,2.2vw,36px); min-width:0; border:1px solid #eee3eb; box-shadow:0 26px 65px -25px #45153845 }
 .hero .wizardPanel { min-height:190px }
 .hero .privacy { font-size:11px; line-height:1.5 }
@@ -207,20 +193,11 @@
 
 /* Direct manipulation, no auto-advancing program choices */
 .railWrap { position:relative; margin-bottom:18px }
-.rail { display:grid; grid-auto-flow:column; grid-auto-columns:31%; gap:22px; overflow-x:auto; scroll-snap-type:x mandatory; padding:12px 0 26px; scrollbar-width:thin; scrollbar-color:var(--berry) #f4ecf1 }
-.rail:has(>:last-child:nth-child(-n+3)) { grid-auto-columns:calc((100% - 44px)/3) }
 .program { scroll-snap-align:start; position:relative; display:flex; flex-direction:column; min-width:0; background:var(--pink); border-radius:16px; overflow:hidden; --accent:var(--berry-dark) }
 .program:nth-child(4n+2) { background:#f1f3fa; --accent:var(--blue) }
 .program:nth-child(4n+3) { background:#f6f0f8; --accent:var(--purple) }
 .program:nth-child(4n+4) { background:#f1eff5; --accent:var(--plum) }
-.programImage { position:relative; aspect-ratio:1.48; overflow:hidden }
-.programImage img,.gallery img,.closing img { object-fit:cover }
-.programImage span { position:absolute; top:18px; left:18px; background:var(--accent); color:white; border-radius:50%; width:42px; height:42px; display:grid; place-items:center; font-size:13px; font-weight:750 }
-.program h3,.steps h3 { font-size:clamp(1.38rem,1.8vw,1.8rem); line-height:1.25; letter-spacing:-.035em }
-.program h3 { margin:26px 26px 10px; color:var(--accent) }
-.program p { margin:0 26px 22px; font-size:15px }
-.program a { justify-content:space-between; margin:auto 26px 10px; padding-block:12px; border-top:1px solid #311a3424; color:var(--accent) }
-.program a::after { position:absolute; content:""; inset:0 }
+.closing img { object-fit:cover }
 .program:focus-within { outline:3px solid var(--accent); outline-offset:-3px }
 .program:focus-within a { text-decoration:underline; text-underline-offset:4px }
 .controls { position:absolute; top:calc(100% + 18px); right:0; display:flex; gap:10px }
@@ -232,14 +209,8 @@
 /* Laboratory plates */
 .lab { background:#25172b; color:white }
 .lab .label,.lab em,.stories em,.stories .label,.closing .label { color:var(--rose) }
-.lab h2,.journey h2 { max-width:18ch }
-.gallery { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:20px; margin-top:48px }
-.gallery figure { position:relative; overflow:hidden; grid-column:span 5; min-height:clamp(310px,28vw,430px); border-radius:16px; background:#40233b }
-.gallery figure:first-child,.gallery figure:last-child { grid-column:span 7 }
-.gallery figcaption { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:end; padding:clamp(24px,2.6vw,46px); background:linear-gradient(transparent 20%,#180b20ed) }
-.gallery h3,.storyGrid h3 { font-size:clamp(1.65rem,2.6vw,2.6rem); letter-spacing:-.035em; line-height:1.15 }
-.gallery p { font-size:15px; max-width:43ch; line-height:1.55; margin-top:10px }
-.credit { color:#dfcedd; font-size:13px; line-height:1.65; margin-top:20px }
+.journey h2 { max-width:18ch }
+.storyGrid h3 { font-size:clamp(1.65rem,2.6vw,2.6rem); letter-spacing:-.035em; line-height:1.15 }
 
 /* Learning pathway and native disclosures */
 .home summary { list-style:none; display:flex; align-items:center; gap:16px; font-size:clamp(17px,1.45vw,22px); font-weight:700; letter-spacing:-.025em; line-height:1.4; padding:24px 0 }
@@ -253,14 +224,6 @@
 .path details[open] { background:var(--pink) }
 .path p { padding-left:40px }
 .journey,.ribbon { background:var(--pink) }
-.steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:52px; gap:40px }
-.steps li { position:relative; display:flex; flex-direction:column; align-items:flex-start }
-.steps span { width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:white; border:1px solid #d9aec8; color:var(--berry); font-weight:800; margin-bottom:24px }
-.steps li:last-child span { color:white; background:var(--berry); border-color:var(--berry) }
-.steps li:not(:last-child)::after { content:""; position:absolute; left:80px; top:32px; right:-24px; border-top:2px dashed #c693b1; transform-origin:left }
-.steps p { margin:12px 0; max-width:34ch }
-.steps a { margin-top:auto }
-.steps svg { width:17px }
 .stories { background:linear-gradient(115deg,#321932 15%,#572043 72%,#773575); color:white; overflow:clip }
 .storyGrid { padding-block:72px; align-items:center }
 .storyGrid article { position:relative; isolation:isolate; display:flex; align-items:center; gap:26px }
@@ -302,24 +265,15 @@
 .motionToggle input:checked + svg { display:none; }
 
 @media(min-width:1000px) and (max-width:1170px) {
-  .heroGrid { grid-template-columns:34% 29% 37% }
-  .heroCopy h1 { font-size:3.15rem }
   .heroCopy p { font-size:16px }
   .actions { gap:10px }
   .actions a { font-size:13px }
   .actions .primaryLink { padding-inline:14px }
-  .lens { left:-6%; bottom:13% }
-  .portrait { height:495px }
 }
 @media(max-width:999px) {
-  .heroGrid { grid-template-columns:1.1fr 1fr; gap:28px; padding-block:40px }
-  .heroCopy h1 { font-size:clamp(2.75rem,6.3vw,3.7rem); max-width:10ch }
-  .portrait { margin:0; height:470px }
   .hero .wizard,.hero .success { grid-column:1/-1; width:100%; max-width:650px; justify-self:center; padding:32px }
   .highlights>div>div { padding-inline:16px; flex-direction:column; gap:10px }
   .heading,.split,.storyGrid { gap:32px }
-  .rail,.rail:has(>:last-child:nth-child(-n+3)) { grid-auto-columns:46% }
-  .gallery { gap:14px }
   .storyGrid article { flex-direction:column; gap:18px }
   .storyGrid article div { margin:0; transform:none; background:none; color:white; padding:0; text-align:center }
   .storyGrid article p { color:var(--rose); margin:6px 0 0 }
@@ -327,8 +281,6 @@
   .storyGrid article::before { inset:0 5% 13% }
   .path details { padding:0 16px }
   .path p { padding-left:0 }
-  .steps { gap:24px }
-  .steps li:not(:last-child)::after { right:-8px }
   .footerInner { flex-direction:column; align-items:start }
   .footerLinks { justify-content:flex-start; gap:4px 18px }
 }
@@ -337,23 +289,13 @@
   .block { padding-block:56px }
   .label { font-size:10px; margin-bottom:16px; letter-spacing:.11em }
   .label::before { width:23px }
-  .heroGrid,.heading,.split,.storyGrid,.highlights>div,.steps { grid-template-columns:minmax(0,1fr) }
-  .heroGrid { padding:36px 0 28px; gap:24px }
+  .heading,.split,.storyGrid,.highlights>div { grid-template-columns:minmax(0,1fr) }
   .heroCopy { padding:0 }
-  .heroCopy h1 { font-size:clamp(2.65rem,11.2vw,4.4rem); max-width:100%; line-height:1.04 }
-  .heroCopy h1 em { display:inline }
-  .heroCopy h1 { text-wrap:balance }
   .heroCopy p { margin:18px 0; font-size:16px; line-height:1.6 }
   .actions { gap:8px 16px }
   .actions a { font-size:13px }
   .actions .primaryLink { padding:14px 16px }
   .trust { font-size:11px; margin-top:14px; gap:4px 10px }
-  .portrait { height:clamp(280px,78vw,380px); width:93%; justify-self:end }
-  .window { border-radius:130px 16px 16px; }
-  .window img { object-position:65% 46% }
-  .lens { left:-6%; width:25%; bottom:9%; border-width:3px }
-  .lens::after { inset:-8px }
-  .portrait figcaption { inset-inline:21% 1%; bottom:18px; font-size:10px }
   .hero::before { top:32%; width:90vw; right:8% }
   .hero .wizard,.hero .success { padding:24px 18px }
   .highlights>div { padding-block:10px }
@@ -361,21 +303,6 @@
   .highlights p { max-width:100% }
   .heading { gap:16px; margin-bottom:16px }
   .block h2,.storyGrid h2,.closing h2 { font-size:clamp(2.15rem,8.6vw,3rem) }
-  .rail,.rail:has(>:last-child:nth-child(-n+3)) { grid-auto-columns:87%; gap:14px; padding-bottom:16px }
-  .program h3 { margin:20px 18px 10px }
-  .program p,.program a { margin-inline:18px }
-  .program a { font-size:13px }
-  .program a svg { width:18px; flex:none }
-  .gallery { display:flex; flex-direction:column; margin-top:26px }
-  .gallery figure { min-height:260px }
-  .gallery figure:nth-child(2n) { min-height:310px }
-  .gallery figcaption { padding:20px }
-  .steps { margin-top:32px; gap:0 }
-  .steps li { padding:4px 0 24px 64px }
-  .steps li:last-child { padding-bottom:0 }
-  .steps span { position:absolute; left:0; top:0; width:46px; height:46px; font-size:14px }
-  .steps li:not(:last-child)::after { top:54px; bottom:8px; left:22px; right:auto; border-left:2px dashed #c693b1; border-top:none; transform-origin:top }
-  .steps p { margin:8px 0 0 }
   .storyGrid { padding-block:52px }
   .storyGrid article { max-width:370px; margin:auto }
   .storyGrid article::before { transform:rotate(15deg) }
@@ -385,27 +312,14 @@
   .footerNote { display:block }
   .footerNote a { display:flex; margin-top:10px }
 }
-@keyframes enter { from { transform:translateY(22px); opacity:.42 } }
-@keyframes focusLens { 50% { transform:translateY(-10px) rotate(8deg) } }
-@keyframes frameIn { from { clip-path:inset(8% 8% 8% 8% round 50%) } to { clip-path:inset(0 round 0) } }
 @keyframes drift { from { transform:translateY(-3%) scale(1.08) } to { transform:translateY(3%) scale(1.08) } }
-@keyframes plate { from { clip-path:inset(0 0 12% round 16px); transform:scale(1.08) } to { clip-path:inset(0 round 16px) } }
 @keyframes lift { from { transform:translateY(28px) } }
-@keyframes connect { from { transform:scaleX(0) } }
-@keyframes descend { from { transform:scaleY(0) } }
 @keyframes ribbon { to { transform:translateX(-50%) } }
 @media(prefers-reduced-motion:no-preference) {
-  .heroCopy h1,.heroCopy h1 em,.heroCopy p,.actions,.trust,.hero .wizard { animation:enter 680ms var(--ease) backwards }
-  .heroCopy h1 em { animation-delay:80ms }
-  .heroCopy p { animation-delay:135ms }
-  .actions,.hero .wizard { animation-delay:195ms }
-  .trust { animation-delay:245ms }
-  .window { animation:frameIn 920ms var(--ease) backwards }
-  .hero::before,.lens { animation:focusLens 4.5s ease-in-out }
+
   .track { animation:ribbon 38s linear infinite }
   .ribbon:has(input:checked) .track { animation-play-state:paused }
-  .rail { scroll-behavior:smooth }
-  .home summary svg:last-child,.primaryLink svg,.textLink svg,.steps svg,.program a svg { transition:transform 250ms var(--ease) }
+  .home summary svg:last-child,.primaryLink svg,.textLink svg { transition:transform 250ms var(--ease) }
   .primaryLink,.controls button { transition:transform 180ms ease-out,background-color 180ms ease-out }
   .home :is(.primaryLink,button):active { transform:scale(.97) }
   @supports (interpolate-size: allow-keywords) {
@@ -413,30 +327,206 @@
     .home details[open]::details-content { block-size:auto }
   }
   @supports (animation-timeline:view()) {
-    .gallery figure img { animation:plate linear both; animation-timeline:view(); animation-range:entry 0% entry 70% }
-    .gallery figure:nth-child(even) img { animation-range-start:entry 10% }
     .path details,.storyGrid h2,.closingInner { animation:lift linear both; animation-timeline:view(); animation-range:entry 0% cover 24% }
-    .steps li:not(:last-child)::after { animation:connect linear both; animation-timeline:view(); animation-range:entry 0% cover 22% }
-    .steps li:nth-child(2)::after { animation-range-end:cover 32% }
     @media(min-width:701px) {
-      .window img,.closing img { animation:drift linear both; animation-timeline:view() }
-    }
-    @media(max-width:700px) {
-      .steps li:not(:last-child)::after { animation-name:descend }
+      .closing img { animation:drift linear both; animation-timeline:view() }
     }
   }
   @media(hover:hover) and (pointer:fine) {
     .program { transition:transform 320ms var(--ease),box-shadow 320ms ease }
-    .programImage img { transition:transform 650ms var(--ease) }
     .program:hover { transform:translateY(-6px); box-shadow:0 16px 24px -18px #311a3455 }
-    .program h3 { transition:transform 400ms var(--ease) }
-    .program:hover h3 { transform:translateX(5px) }
     .program:hover img { transform:scale(1.07) }
     .program:hover svg { transform:translate(3px,-3px) }
-    .primaryLink:hover svg,.textLink:hover svg,.steps a:hover svg { transform:translateX(4px) }
+    .primaryLink:hover svg,.textLink:hover svg { transform:translateX(4px) }
     .track:hover { animation-play-state:paused }
   }
 }
 @media(prefers-reduced-motion:reduce) {
   .ribbon { display:none }
+}
+
+/* Cover and admissions desk */
+.heroGrid { position:relative; display:grid; grid-template-columns:45% 55%; align-items:center; padding-block:44px 36px }
+.heroCopy h1 { font-size:clamp(64px,6.2vw,96px); line-height:1.02; letter-spacing:-.04em; word-spacing:normal }
+.heroCopy h1 span { display:block; overflow:clip; padding-bottom:.15em; margin-bottom:-.15em }
+.heroCopy h1 :is(b,em) { display:block; font-weight:inherit }
+.heroCopy h1 span:nth-child(2) b { font-weight:500 }
+.heroCopy p { max-width:415px }
+.portrait { position:relative; height:clamp(565px,47vw,715px); margin-left:3% }
+.window { position:absolute; inset:0; overflow:hidden; border-radius:48% 48% 18px 18px / 46% 46% 18px 18px }
+.window img { object-fit:cover; object-position:center 44% }
+.window::after { content:""; position:absolute; inset:70% 0 0; background:linear-gradient(transparent,#211225c9) }
+.portrait figcaption { position:absolute; bottom:22px; right:6%; color:white; font-size:12px; font-weight:600 }
+.lens { position:absolute; width:26%; aspect-ratio:1; bottom:8%; left:-9%; filter:drop-shadow(0 15px 19px #311a3436) }
+.lens img { object-fit:cover; border:5px solid white; border-radius:50% }
+.lens::after { position:absolute; content:""; inset:-10px; border:1px solid white; border-radius:50%; border-top:3px solid var(--berry) }
+.admissions { position:relative; padding-bottom:38px }
+.admissions .wizard,.admissions .success { max-width:none; margin:auto; border-radius:18px }
+.admissions .success { min-height:210px }
+@media(min-width:1000px) {
+  .admissions .wizard { display:grid; grid-template-columns:32% 1fr; grid-template-rows:auto 1fr; gap:0 5%; padding:32px 38px }
+  .admissions .wizardProgress { margin:22px 0 0; align-self:start }
+  .admissions form { grid-column:2; grid-row:1/3; border-left:1px solid #eddbe5; padding-left:7% }
+  .admissions .wizardPanel { min-height:0 }
+  .admissions .privacy { justify-content:start }
+  .admissions [data-step="0"] form { display:grid; grid-template-columns:1fr 120px; gap:0 14px }
+  .admissions [data-step="0"] .wizardPanel { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; align-items:center }
+  .admissions [data-step="0"] .formGrid { grid-column:2; grid-row:1/3 }
+  .admissions [data-step="0"] .formIntro { margin:5px 0 0 }
+  .admissions [data-step="0"] .wizardActions { margin-top:24px; align-self:start }
+  .admissions [data-step="0"] .submit { min-height:48px; padding:12px }
+  .admissions [data-step="0"] .privacy { grid-column:1/-1 }
+  .admissions .wizardPanel h2 { font-size:24px }
+}
+.rail { display:grid; grid-auto-flow:column; grid-auto-columns:46%; gap:24px; overflow-x:auto; padding:14px 0 24px; scroll-snap-type:x mandatory; scrollbar-width:none }
+.rail::-webkit-scrollbar { display:none }
+.programImage { overflow:hidden; position:relative; aspect-ratio:1.68; background:#f3ebf0 }
+.programImage img { object-fit:cover }
+.programImage span { position:absolute; left:24px; top:22px; font-size:14px; font-weight:800; color:white; background:var(--accent); border-radius:50%; width:48px; height:48px; display:grid; place-items:center }
+.program h3 { font-size:clamp(26px,2.55vw,42px); letter-spacing:-.04em; line-height:1.12; color:var(--accent); margin:28px 30px 12px }
+.program p { margin:0 30px 20px; max-width:47ch }
+.program a { display:flex; align-items:center; font-size:15px; font-weight:750; gap:10px; margin:auto 30px 12px; padding:14px 0; border-top:1px solid #311a3429; justify-content:space-between; color:var(--accent) }
+.program a::after { content:""; position:absolute; inset:0 }
+.controls { width:calc(100% - 200px); align-items:center; justify-content:end }
+.meter { height:3px; flex:1; background:#efdee7; margin-right:22px }
+.meter span { display:block; height:100%; width:33.333%; background:var(--berry); transform:translateX(calc(var(--rail-position,0) * 200%)) }
+
+/* Each discipline takes the foreground in the same viewing area. */
+.lab>div { display:grid; grid-template-columns:34% 60%; gap:6%; align-items:start }
+.labIntro { position:sticky; top:clamp(114px,22vh,230px) }
+.credit { font-size:14px; line-height:1.7; color:#e7d7e4; margin-top:24px; max-width:36ch }
+.gallery { display:grid; gap:clamp(32px,7vh,90px); min-width:0 }
+.gallery figure { position:sticky; top:106px; isolation:isolate; height:clamp(425px,68vh,760px); overflow:hidden; border-radius:20px; background:#351b33; box-shadow:0 -16px 32px #25172b38 }
+.gallery figure:nth-child(2) { top:124px }
+.gallery figure:nth-child(3) { top:142px }
+.gallery figure:nth-child(4) { top:160px }
+.gallery img { object-fit:cover }
+.gallery figcaption { position:absolute; inset:0; padding:clamp(24px,3.25vw,54px); display:flex; flex-direction:column; justify-content:end; background:linear-gradient(transparent 25%,#200e23f7) }
+.gallery figcaption span { align-self:start; font-weight:750; letter-spacing:.12em; font-size:13px; margin-bottom:14px }
+.gallery h3,.storyGrid h3 { font-size:clamp(32px,3.8vw,64px); line-height:1.08; letter-spacing:-.04em }
+.storyGrid h3 { font-size:clamp(26px,2.6vw,42px) }
+.gallery p { font-size:17px; line-height:1.6; max-width:38ch; margin-top:14px }
+
+/* Selectable course of study */
+.route { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); position:relative; margin:54px 0 36px }
+.route>svg { position:absolute; top:0; height:94px; width:66.6667%; left:16.6667%; overflow:visible; fill:none; stroke-width:2; stroke:#d4b3c7 }
+.route path:last-child { stroke:var(--berry); stroke-width:4 }
+.route button { position:relative; display:flex; flex-direction:column; gap:18px; align-items:center; text-align:center; font-size:clamp(17px,1.7vw,24px); font-weight:750; letter-spacing:-.025em }
+.route button span { display:grid; place-items:center; width:94px; height:94px; background:white; border:1px solid #d4b3c7; color:var(--berry); border-radius:50% }
+.route button svg { width:38px; height:38px; stroke-width:1.5 }
+.route [aria-pressed=true] { color:var(--berry-dark) }
+.route [aria-pressed=true] span { color:white; background:var(--berry); box-shadow:0 0 0 9px #a4226c17 }
+.detail { background:white; border:1px solid #ead6e1; border-radius:16px; overflow:hidden }
+.detail>div { display:flex; align-items:center; gap:28px; padding:30px 36px; min-height:130px }
+.detail span { font-weight:750; color:var(--berry-dark); white-space:nowrap }
+.detail p { font-size:18px; line-height:1.6 }
+.detail a { margin-left:auto; flex:none }
+@media(max-width:999px) {
+  .heroGrid { grid-template-columns:47% 53%; padding-block:32px }
+  .heroCopy h1 { font-size:6.55vw }
+  .portrait { height:470px }
+  .lens { width:22%; left:-4% }
+  .actions { gap:10px }
+  .actions a { padding-inline:10px; font-size:13px }
+  .admissions .wizard { max-width:670px }
+  .rail { grid-auto-columns:64% }
+  .lab>div { grid-template-columns:36% 60%; gap:4% }
+  .lab h2 { font-size:clamp(32px,4.2vw,40px) }
+  .detail>div { gap:18px; padding:24px }
+}
+@media(max-width:700px) {
+  .heroGrid { grid-template-columns:1fr; gap:24px; padding-block:32px 20px }
+  .heroCopy h1 { font-size:clamp(36px,10.8vw,60px); line-height:1.1 }
+  .heroCopy h1 span { display:contents }
+  .heroCopy h1 :is(b,em) { display:inline-block }
+  .portrait { height:clamp(310px,88vw,455px); margin-left:5% }
+  .window { border-radius:120px 18px 18px }
+  .lens { left:-5%; bottom:12% }
+  .lens::after { inset:-5px }
+  .portrait figcaption { font-size:10px; right:5%; bottom:12px }
+  .admissions { padding-bottom:24px }
+  .rail { grid-auto-columns:88%; gap:14px }
+  .meter { display:none }
+  .programImage { aspect-ratio:1.15 }
+  .program h3 { margin:20px 18px 12px }
+  .program p,.program a { margin-inline:18px; font-size:14px }
+  .program a svg { width:17px; flex:none }
+  .lab>div { display:block }
+  .labIntro,.gallery figure { position:relative; top:auto }
+  .gallery { margin-top:32px; gap:24px }
+  .gallery figure:nth-child(n) { top:auto; height:clamp(305px,96vw,435px); border-radius:14px }
+  .gallery figure:nth-child(odd) { margin-right:5% }
+  .gallery figure:nth-child(even) { margin-left:5% }
+  .gallery p { font-size:15px }
+  .gallery h3 { font-size:29px }
+  .route { margin:26px 0 18px }
+  .route>svg { height:54px }
+  .route button { font-size:13px; padding:0 4px; gap:12px; line-height:1.45 }
+  .route button span { width:54px; height:54px }
+  .route button svg { width:24px; height:24px }
+  .detail>div { min-height:216px; display:grid; grid-template-rows:auto 1fr auto; align-items:start; gap:10px; padding:22px }
+  .detail p { font-size:16px }
+  .detail a { margin:0; justify-self:start }
+}
+@media(max-height:640px), (prefers-reduced-motion:reduce) {
+  .gallery figure:nth-child(n),.labIntro { position:relative; top:auto }
+}
+@keyframes headline { from { transform:translateY(94%) } }
+@keyframes follow { from { transform:translateY(22px); opacity:.22 } }
+@keyframes floatCover { from { translate:0 0 } to { translate:0 9% } }
+@keyframes aperture { from { clip-path:ellipse(42% 43% at 58% 49%) } to { clip-path:ellipse(85% 86% at 58% 49%) } }
+@keyframes settlePhoto { from { scale:1.16 } to { scale:1 } }
+@keyframes arriveLens { from { transform:translate(36%,-48%) scale(.52) rotate(-36deg) } }
+@keyframes titleWipe { from { clip-path:inset(0 100% 0 0); transform:translateX(-16px) } to { clip-path:inset(0) } }
+@keyframes cardPhoto { from { transform:scale(1.13) translateX(-3%) } }
+@keyframes revealPanel { from { clip-path:inset(0 12% 0 12% round 120px) } to { clip-path:inset(0 round 18px) } }
+@keyframes caption { from { translate:0 45px } }
+
+@keyframes stageIn { from { transform:scale(.58) rotate(-25deg) } }
+@keyframes stageCopy { from { transform:translateX(-44px); opacity:.5 } }
+@keyframes turn { from { transform:rotate(-8deg) translateX(-10%) } }
+@keyframes spotlight { from { transform:translateX(40%) translateY(65%) } }
+@media(prefers-reduced-motion:no-preference) {
+  .heroCopy h1 :is(b,em) { animation:headline 820ms var(--ease) backwards }
+  .heroCopy h1 span:nth-child(2) b { animation-delay:120ms }
+  .heroCopy h1 span:nth-child(3) em { animation-delay:235ms }
+  .heroCopy h1 span:nth-child(4) em { animation-delay:350ms }
+  .heroCopy p,.actions,.trust { animation:follow 680ms var(--ease) 440ms backwards }
+  .actions { animation-delay:540ms }
+  .trust { animation-delay:640ms }
+  .window { animation:aperture 1350ms cubic-bezier(.35,0,.15,1) backwards }
+  .window img { animation:settlePhoto 1800ms var(--ease) backwards }
+  .lens { animation:arriveLens 1300ms var(--ease) 250ms backwards }
+  .rail { scroll-behavior:smooth }
+  .program[data-in-frame] h3 { animation:titleWipe 780ms var(--ease) }
+  .program[data-in-frame] .programImage { animation:cardPhoto 900ms var(--ease) }
+  .programImage img { transition:transform 640ms var(--ease) }
+  .route path:last-child { transition:stroke-dashoffset 650ms cubic-bezier(.45,0,.2,1) }
+  .route button span { transition:background-color 240ms,color 240ms,transform 320ms var(--ease) }
+  .route [aria-pressed=true] svg { animation:stageIn 520ms var(--ease) }
+  .detail>div { animation:stageCopy 480ms var(--ease) }
+  @media(hover:hover) and (pointer:fine) {
+    .route button:hover span,.primaryLink:hover { transform:translateY(-4px) }
+    .lens img { transition:transform 650ms var(--ease) }
+    .lens:hover img { transform:scale(1.14) rotate(12deg) }
+  }
+  @supports(animation-timeline:view()) {
+    .gallery figure img { animation:drift linear both, revealPanel linear both; animation-timeline:view(),view(); animation-range:normal,entry 0% entry 80% }
+
+    .gallery figcaption>* { animation:caption linear both; animation-timeline:view(); animation-range:entry 0% cover 23% }
+    .route>svg { animation:titleWipe linear both; animation-timeline:view(); animation-range:entry 0% cover 32% }
+    .route button span { animation:stageIn linear both; animation-timeline:view(); animation-range:entry 0% cover 18% }
+    .route button:nth-of-type(2) span { animation-range:entry 25% cover 26% }
+    .route button:last-child span { animation-range:entry 55% cover 34% }
+    .storyGrid video { animation:turn linear backwards; animation-timeline:view(); animation-range:entry 0% entry 72% }
+    .storyGrid article div { animation:spotlight linear backwards; animation-timeline:view(); animation-range:entry 0% cover 34% }
+    @media(min-width:701px) {
+      .portrait { animation:floatCover linear both; animation-timeline:view(); animation-range:contain 100% exit 100% }
+    }
+  }
+  @media(max-width:700px) {
+    .heroCopy h1 :is(b,em) { animation-name:follow }
+    .storyGrid article div,.storyGrid video { animation:none }
+    .gallery figure img { animation-name:revealPanel; animation-range:entry 0% entry 55% }
+  }
 }

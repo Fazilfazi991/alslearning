@@ -114,7 +114,7 @@ export function EnquiryForm({ programs, unavailable = false, initialProgram = ""
     <a href="#courses" className={styles.textLink}>Explore the programs <ArrowRight size={16} aria-hidden="true" /></a>
   </div>;
 
-  return <section className={`${styles.enquiry} ${styles.wizard}`} id="enquire" aria-labelledby="enquiry-title">
+  return <section className={`${styles.enquiry} ${styles.wizard}`} id="enquire" data-step={step} aria-labelledby="enquiry-title">
     <div className={styles.wizardTop}><span>ADMISSIONS ENQUIRY</span><span aria-live="polite">Step {step + 1} of 4</span></div>
     <ol className={styles.wizardProgress} aria-label="Enquiry progress">{steps.map((item, index) => {
       const Icon = item.icon;
