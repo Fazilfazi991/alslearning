@@ -21,3 +21,19 @@ jobs:
           tar -xzf "$RUNNER_TEMP/supabase.tar.gz" -C "$RUNNER_TEMP"
           "$RUNNER_TEMP/supabase" --version
           "$RUNNER_TEMP/supabase" migration new --help
+      - name: Generate empty staging migration in disposable workspace
+        if: github.event.before == '78254c4953c50d1480b49427eda296b58819f2ab'
+        shell: bash
+        run: |
+          set -euo pipefail
+          workdir="$(mktemp -d "$RUNNER_TEMP/migration.XXXXXXXX")"
+          cd "$workdir"
+          mkdir -p supabase/migrations
+          "$RUNNER_TEMP/supabase" migration new als_staging_media_journal
+          files=(supabase/migrations/*_als_staging_media_journal.sql)
+          test "${#files[@]}" -eq 1
+          test -f "${files[0]}"
+          name="$(basename "${files[0]}")"
+          [[ "$name" =~ ^[0-9]{14}_als_staging_media_journal\.sql$ ]]
+          printf 'CLI_GENERATED_NAME=%s\n' "$name"
+          sha256sum "${files[0]}"
