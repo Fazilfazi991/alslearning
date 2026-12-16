@@ -22,18 +22,18 @@ jobs:
           "$RUNNER_TEMP/supabase" --version
           "$RUNNER_TEMP/supabase" migration new --help
       - name: Generate empty staging migration in disposable workspace
-        if: github.event.before == 'b634f439e57c50736235e6add6796be4be804c1a'
+        if: github.event.before == '77243390c9f80f5f98f80f947be25e6ce47d9a3c'
         shell: bash
         run: |
           set -euo pipefail
           workdir="$(mktemp -d "$RUNNER_TEMP/migration.XXXXXXXX")"
           cd "$workdir"
           mkdir -p supabase/migrations
-          "$RUNNER_TEMP/supabase" migration new als_staging_deferred_activation_binding
-          files=(supabase/migrations/*_als_staging_deferred_activation_binding.sql)
+          "$RUNNER_TEMP/supabase" migration new als_staging_activation_email_reference
+          files=(supabase/migrations/*_als_staging_activation_email_reference.sql)
           test "${#files[@]}" -eq 1
           test -f "${files[0]}"
           name="$(basename "${files[0]}")"
-          [[ "$name" =~ ^[0-9]{14}_als_staging_deferred_activation_binding\.sql$ ]]
+          [[ "$name" =~ ^[0-9]{14}_als_staging_activation_email_reference\.sql$ ]]
           printf 'CLI_GENERATED_NAME=%s\n' "$name"
           sha256sum "${files[0]}"
