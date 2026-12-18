@@ -1,3 +1,4 @@
+import { intakeOnly } from "@/lib/event-intake";
 import { NextResponse } from "next/server";
 import { adminSession } from "@/lib/admin-session";
 import { validAccountId } from "@/lib/account-validation";
@@ -32,6 +33,7 @@ export async function GET(_request: Request, context: Context) {
 }
 
 export async function PATCH(request: Request, context: Context) {
+  if (intakeOnly()) return Response.json({ error: "Intake only. Enrollment and changes are paused." }, {status: 403, headers: {"Cache-Control":"no-store"}});
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request." }, { status: 403, headers });
   try {
     const session = await adminSession(); if (session.response) return session.response;

@@ -29,6 +29,7 @@ export function EnquiryForm({ programs, preview = false, unavailable = false, in
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [pending, setPending] = useState(false);
+  const [repeat, setRepeat] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -99,6 +100,7 @@ export function EnquiryForm({ programs, preview = false, unavailable = false, in
         else if (serverErrors.message) { hasNavigated.current = true; setStep(2); }
         throw new Error(data.error || "We couldn’t send your enquiry. Please try again.");
       }
+      setRepeat(response.status === 200);
       setSuccess(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Please check your connection and try again.");
@@ -112,7 +114,7 @@ export function EnquiryForm({ programs, preview = false, unavailable = false, in
   if (success) return <div id="enquire" className={styles.success} role="status" ref={feedback} tabIndex={-1}>
     <CheckCircle2 size={42} aria-hidden="true" />
     <h2>Thank you for your interest.</h2>
-    <p>Your enquiry is with the ALS admissions team. We’ll contact you using the details you shared to discuss your program and next steps.</p>
+    <p>{repeat ? "An enquiry is already on file. This submission did not update the previous details. Contact admissions if you need to make a correction." : "Your enquiry is with the ALS admissions team. We’ll contact you about the next steps."}</p>
     <a href="#courses" className={styles.textLink}>Explore the programs <ArrowRight size={16} aria-hidden="true" /></a>
   </div>;
 

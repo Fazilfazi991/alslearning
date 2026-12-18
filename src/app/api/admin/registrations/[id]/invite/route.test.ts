@@ -1,3 +1,5 @@
+// Exercise the preserved post-event handler separately from the deployed event guard.
+vi.mock("@/lib/event-intake", () => ({ intakeOnly: () => false }));
 import { beforeEach, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ admin: vi.fn(), invite: vi.fn() }));
 vi.mock("@/lib/admin-session", () => ({ adminSession: state.admin }));

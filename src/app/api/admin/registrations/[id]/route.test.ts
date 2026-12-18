@@ -1,3 +1,5 @@
+// Exercise the preserved post-event handler separately from the deployed event guard.
+vi.mock("@/lib/event-intake", () => ({ intakeOnly: () => false }));
 import { beforeEach, expect, it, vi } from "vitest";
 import { NextResponse } from "next/server";
 

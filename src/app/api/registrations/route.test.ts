@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const rpc = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/enquiries-server", () => ({ enquiryService: () => ({ rpc }) }));
+const lookup = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/enquiries-server", () => ({ enquiryService: () => ({ rpc, from: () => ({ select: () => ({ eq: () => ({ in: lookup }) }) }) }) }));
 import { POST } from "./route";
 const body = { fullName: "Test Student", email: "student@example.test", phone: "+919876543210", qualification: "BSc MLT", institution: "Test College", programId: "b3548351-7268-4d05-87f8-f5804d333b5d", preferredBatchId: null, notes: "", consent: true, requestId: "30435434-6d02-43bc-a93e-4c1b638af675", website: "" };
 function request(value: unknown, origin = "https://als.example") { return new Request("https://als.example/api/registrations", { method: "POST", headers: { "content-type": "application/json", origin, host: "als.example" }, body: JSON.stringify(value) }); }
@@ -50,4 +51,19 @@ describe("registration endpoint", () => {
     expect(rpc.mock.calls[0][1].p_link_hash).toMatch(/^[a-f0-9]{64}$/);
     expect(rpc.mock.calls[0][1].p_link_hash).not.toBe(token);
   });
+});
+
+it("saves validated secondary choices in the existing digest and refuses to silently drop one", async () => {
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-only");
+  const other = "c3548351-7268-4d05-87f8-f5804d333b55";
+  const payload = { ...body, programId: undefined, programIds: [other,body.programId], notes: "Sample notes" };
+  lookup.mockResolvedValueOnce({data: [{id:other},{id:body.programId}]});
+  rpc.mockReset().mockResolvedValue({data:{accepted:true}});
+  expect((await POST(request(payload))).status).toBe(200);
+  expect(rpc.mock.calls[0][1]).toMatchObject({p_program_id:body.programId,p_notes:"[ALS interests v1:"+other+"]\nSample notes"});
+  lookup.mockResolvedValueOnce({data:[{id:body.programId}]});
+  expect((await POST(request(payload))).status).toBe(400);
+  for(const notes of ["[ALS interests v1:fake]", "x".repeat(1999)]) expect((await POST(request({...payload,notes}))).status).toBe(400);
+  expect(rpc).toHaveBeenCalledTimes(1);
+  vi.unstubAllEnvs();
 });

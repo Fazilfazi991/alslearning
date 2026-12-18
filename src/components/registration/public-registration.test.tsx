@@ -17,7 +17,7 @@ it("validates each step and retains answers and the preselected program when nav
   await act(async () => { await submit(); }); expect(text(renderer.root)).toContain("Enter your full name");
   await fill("fullName", "Test Student"); await fill("email", "student@example.test"); await fill("phone", "+919876543210");
   await act(async () => { await submit(); }); await fill("qualification", "BSc MLT"); await fill("institution", "Test College");
-  await act(async () => { await submit(); }); expect(renderer.root.findByType("select").props.value).toBe(program.id);
+  await act(async () => { await submit(); }); expect(renderer.root.findAllByType("input").find(node => node.props.type === "checkbox")?.props.checked).toBe(true);
   await act(async () => button("Back").props.onClick()); expect(input("qualification").props.value).toBe("BSc MLT");
   await act(async () => { await submit(); }); await act(async () => { await submit(); }); expect(text(renderer.root)).toContain("Laboratory science");
   await act(async () => { await submit(); }); expect(text(renderer.root)).toContain("Please consent");
@@ -33,6 +33,33 @@ it("resolves an opaque link in a POST body and prepopulates only its approved de
   expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ token });
   expect(input("fullName").props.value).toBe("Test Student");
   expect(text(renderer.root)).toContain("Your enquiry details have been added");
+});
+it("selects and removes multiple interests and preserves them across navigation", async () => {
+  const second = { id: "c3548351-7268-4d05-87f8-f5804d333b5d", name: "Second program", description: "A second option" };
+  const setItem = vi.fn();
+  vi.stubGlobal("window", { requestAnimationFrame: (callback: () => void) => callback(), location: { hash: "", pathname: "/register", search: "" }, history: { state: null, replaceState: vi.fn() }, sessionStorage: { getItem: () => null, setItem } });
+  await act(async () => { renderer = create(<PublicRegistration programs={[program, second]} initialProgram="" unavailable={false} />, { createNodeMock: () => ({ focus: vi.fn() }) }); });
+  await fill("fullName", "Test Student"); await fill("email", "student@example.test"); await fill("phone", "+919876543210");
+  await act(async () => { await submit(); }); await fill("qualification", "BSc MLT"); await fill("institution", "Test College");
+  await act(async () => { await submit(); });
+  await act(async () => { await submit(); }); expect(text(renderer.root)).toContain("Choose one or more available programs");
+  let boxes = renderer.root.findAllByType("input").filter(node => node.props.type === "checkbox");
+  await act(async () => { boxes[0].props.onChange(); boxes[1].props.onChange(); });
+  expect(text(renderer.root)).toContain("2 selected");
+  await act(async () => button("Back").props.onClick()); await act(async () => { await submit(); });
+  boxes = renderer.root.findAllByType("input").filter(node => node.props.type === "checkbox");
+  expect(boxes.map(box => box.props.checked)).toEqual([true, true]);
+  await act(async () => boxes[0].props.onChange()); expect(text(renderer.root)).toContain("1 selected");
+  expect(setItem).toHaveBeenLastCalledWith("als-registration-program-interests", JSON.stringify([second.id]));
+});
+it("restores only currently available program IDs from the same tab after refresh", async () => {
+  const second = { id: "c3548351-7268-4d05-87f8-f5804d333b5d", name: "Second program", description: null };
+  vi.stubGlobal("window", { requestAnimationFrame: (callback: () => void) => callback(), location: { hash: "", pathname: "/register", search: "" }, history: { state: null, replaceState: vi.fn() }, sessionStorage: { getItem: () => JSON.stringify([program.id, second.id, "obsolete"]), setItem: vi.fn() } });
+  await act(async () => { renderer = create(<PublicRegistration programs={[program, second]} initialProgram="" unavailable={false} />, { createNodeMock: () => ({ focus: vi.fn() }) }); await new Promise(resolve => setTimeout(resolve, 5)); });
+  await fill("fullName", "Test Student"); await fill("email", "student@example.test"); await fill("phone", "+919876543210");
+  await act(async () => { await submit(); }); await fill("qualification", "BSc MLT"); await fill("institution", "Test College");
+  await act(async () => { await submit(); });
+  expect(text(renderer.root)).toContain("2 selected");
 });
 it("retains only the request capability in the original tab after a successful submission", async () => {
   const setItem = vi.fn();

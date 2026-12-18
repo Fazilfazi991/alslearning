@@ -52,6 +52,7 @@ export async function POST(request: Request) {
       if (result.error.message.includes("invalid_program")) return response({ error: "That course is no longer available. Please choose another.", errors: { programId: "Choose an available course." } }, 400);
       return response({ error: "Your enquiry could not be saved. Please try again shortly." }, 503);
     }
-    return response({ success: true }, result.data?.duplicate ? 200 : 201);
+    if (typeof result.data?.duplicate !== "boolean") throw new Error("No enquiry receipt");
+    return response({ success: true }, result.data.duplicate ? 200 : 201);
   } catch { return NextResponse.json({ error: "Your enquiry could not be saved. Please try again shortly." }, { status: 503 }); }
 }

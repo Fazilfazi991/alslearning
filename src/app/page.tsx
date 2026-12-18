@@ -51,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <p>Learn with purpose through focused programs, subject resources, guided study and exam practice at ALS.</p>
             <div className={styles.actions}>
               <a href="#enquire" className={styles.primaryLink}>Enquire now <ArrowRight size={18} /></a>
-              <a href="#courses" className={styles.textLink}>Explore programs <ArrowUpRight size={17} /></a>
+              <a href="/register" className={styles.textLink}>Register now <ArrowUpRight size={17} /></a>
             </div>
             <div className={styles.trust}><span><Check /> Guided learning</span><span><Check /> Practice-led preparation</span></div>
           </div>

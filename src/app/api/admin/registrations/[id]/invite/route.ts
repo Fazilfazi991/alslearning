@@ -1,9 +1,11 @@
+import { intakeOnly } from "@/lib/event-intake";
 import { NextResponse } from "next/server";
 import { adminSession } from "@/lib/admin-session";
 import { isSameOriginRequest } from "@/lib/request-origin";
 import { validAccountId } from "@/lib/account-validation";
 import { sendRegistrationInvitation } from "@/lib/registration-invitation";
 export async function POST(request:Request, context:{params:Promise<{id:string}>}) {
+  if (intakeOnly()) return Response.json({ error: "Intake only. Enrollment and changes are paused." }, {status: 403, headers: {"Cache-Control":"no-store"}});
   if(!isSameOriginRequest(request))return NextResponse.json({error:"Invalid request."},{status:403});
   const session=await adminSession(); if(session.response)return session.response;
   const {id}=await context.params; if(!validAccountId(id))return NextResponse.json({error:"Invalid application."},{status:400});
