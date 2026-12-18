@@ -34,9 +34,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   try { programs = await getPublicEnquiryPrograms(); } catch { unavailable = true; }
 
   const preview = unavailable && process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "design/als-signature-preview";
+    process.env.VERCEL_GIT_COMMIT_REF === "design/als-final-polish";
   if (preview) {
-    programs = ["DHS Long Term", "DME Long Term", "MSc MLT Entrance", "CRE Crash Course"]
+    programs = ["DHS LONG TERM 2026-27", "DME Long Term", "MSc MLT Entrance", "CRE Crash Course"]
       .map((name, i) => ({ name, id: "preview-" + i }));
   }
 
@@ -59,7 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <div className={`${styles.window} ${portrait.preview}`}>
               <Image src="/images/als-editorial-student.webp" alt="Laboratory science student working with a microscope" fill sizes="(max-width: 700px) 100vw, 57vw" unoptimized preload />
             </div>
-            <a className={styles.lens} href="#laboratory" aria-label="Explore the interactive microscope"><Image src="/images/courses/microbiology-essentials.webp" alt="" fill sizes="180px" /><Microscope size={20} /></a>
+            <a className={styles.lens} href="#laboratory" aria-label="Explore the interactive microscope"><Image src="/images/courses/microbiology-essentials.webp" alt="" fill loading="eager" sizes="180px" /><Microscope size={20} /></a>
             <figcaption>A closer look at learning <span> / </span> Illustrative image</figcaption>
           </figure>
         </div>
@@ -83,7 +83,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         {programs.length ? <ProgramRail>
           {programs.map((program, index) => <article key={program.id} className={styles.program}>
             <div className={styles.programImage}>
-              <Image src={programImage(program.name)} alt="" fill sizes="(max-width: 700px) 86vw, (max-width: 1000px) 65vw, 46vw" />
+              <Image src={programImage(program.name)} alt="" fill sizes="(max-width: 700px) 90vw, (max-width: 1440px) 45vw, 628px" />
               <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             </div>
             <h3>{program.name}</h3>
@@ -140,8 +140,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           ))}
         </div>
       </div>
-      <section className={styles.closing} id="contact" aria-labelledby="contact-title"><Image src="/images/als-editorial-lab.webp" fill alt="Illustrative laboratory workbench" sizes="100vw" /><div className={`container-page ${styles.closingInner}`}><div><div className={styles.label}>ALS admissions</div><h2 id="contact-title">Your next chapter starts with <em>a conversation.</em></h2><p>Have a question about studying with ALS? Start with an enquiry.</p></div><a href="#enquire" className={styles.primaryLink}>Enquire with admissions <ArrowRight size={18} aria-hidden="true" /></a></div></section>
+      <section className={styles.closing} id="contact" aria-labelledby="contact-title"><Image src="/images/als-editorial-lab.webp" fill alt="Illustrative laboratory workbench" sizes="100vw" /><div className={`container-page ${styles.closingInner}`}><div><div className={styles.label}>ALS admissions</div><h2 id="contact-title">Your next chapter starts with <em>a conversation.</em></h2><p>Tell us your goals and the program you’re considering. Our admissions team can help you choose your next step.</p></div><a href="#enquire" className={styles.primaryLink}>Talk to admissions <ArrowRight size={18} aria-hidden="true" /></a></div></section>
     </main>
-    <footer className={styles.footer}><div className="container-page"><div className={styles.footerInner}><ALSLogo /><nav aria-label="Footer navigation" className={styles.footerLinks}><a href="#courses">Programs</a><a href="#about">Why ALS</a><a href="#how-it-works">How it works</a><a href="#student-stories">Student stories</a><a href="#faq">FAQs</a><a href="#enquire">Admissions enquiry</a><a href="/login">Student & staff sign in</a></nav></div><LegalNav /><p className={styles.footerNote}>Academy for Laboratory Science · Learning resources and class access depend on your program and enrollment.<a href="#main-content">Back to top <ArrowUp size={16} aria-hidden="true" /></a></p></div></footer>
+    <footer className={styles.footer}>
+      <div className="container-page">
+        <div className={styles.footerInner}>
+          <div><ALSLogo /><a href="mailto:academyforlaboratoryscience@gmail.com">academyforlaboratoryscience@gmail.com</a></div>
+          <nav aria-label="Footer navigation" className={styles.footerLinks}>
+            <div><strong>Explore</strong><a href="#courses">Programs</a><a href="#laboratory">Laboratory viewer</a><a href="#about">Why ALS</a></div>
+            <div><strong>Student life</strong><a href="#how-it-works">How it works</a><a href="#student-stories">Student stories</a><a href="#faq">FAQs</a></div>
+            <div><strong>Get started</strong><a href="#enquire">Admissions enquiry</a><a href="/register">Student registration</a><a href="/login">Student &amp; staff sign in</a></div>
+          </nav>
+        </div>
+        <LegalNav />
+        <p className={styles.footerNote}>Learning resources and class access depend on your program and enrollment.<a href="#main-content">Back to top <ArrowUp size={16} aria-hidden="true" /></a></p>
+      </div>
+    </footer>
   </div>;
 }

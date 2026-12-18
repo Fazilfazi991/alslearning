@@ -7,7 +7,7 @@ import home from "./home.module.css";
 import s from "./signature.module.css";
 
 const features = [
-  { name: "My Courses", title: "Learning with a subject focus", icon: BookOpen, copy: "Follow the subjects and resources included in your assigned program. Choose a lesson below to see a sample study note." },
+  { name: "My Courses", title: "Learning with a subject focus", icon: BookOpen, copy: "Follow the subjects and resources included in your assigned program. Choose a lesson to see a sample study note." },
   { name: "Exams & Quizzes", title: "Practice you can reflect on", icon: FileCheck2, copy: "Work through assigned questions and review available results. Try a sample question in the student workspace." },
   { name: "Progress", title: "Plan your next study session", icon: TrendingUp, copy: "See your program progress and return to learning in progress. The figures here are examples, not student results." },
 ];
@@ -23,8 +23,8 @@ export function PortalShowcase() {
   const [answer, choose] = useState("");
   const feature = features[active];
   return <section className={`container-page ${home.block} ${s.showcase}`} id="about" aria-labelledby="why-title">
-    <div className={s.lead}>
-      <div className={home.label}>Why choose ALS?</div>
+    <div className={home.label}>Why choose ALS?</div>
+    <div className={home.heading}>
       <h2 id="why-title">A clearer path from learning <em>to preparation.</em></h2>
       <p>Keep your laboratory science learning connected, from the subjects you study to the practice you complete.</p>
     </div>
@@ -41,15 +41,15 @@ export function PortalShowcase() {
       </div>
       <div className={s.device} role="region" aria-label="Interactive student portal demo">
         <div className={s.bar}>
-          <Image src="/brand/als-logo-official.png" width={34} height={34} alt="" />
+          <Image src="/brand/als-logo-official.png" width={34} height={33} style={{ height: "auto" }} alt="" />
           Student Portal <span>Sample data</span>
         </div>
-        <div className={s.tabs}>
+        <div className={s.tabs} role="group" aria-label="Explore the sample portal">
           {features.map(({ name, icon: Icon }, i) =>
             <button type="button" key={name} aria-pressed={i === active} aria-controls="portal-content" onClick={() => select(i)}><Icon size={18} />{name}</button>
           )}
         </div>
-        <div id="portal-content" className={s.content} key={active}>
+        <div id="portal-content" className={s.content} key={active} aria-label={feature.name} role="region">
           {active === 0 ? <>
             <div className={s.banner}>
               <Image src="/images/courses/hematology-fundamentals.webp" fill sizes="(max-width: 700px) 92vw, 50vw" alt="" />
