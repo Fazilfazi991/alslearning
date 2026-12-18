@@ -23,8 +23,8 @@ export function PortalShowcase() {
   const [answer, choose] = useState("");
   const feature = features[active];
   return <section className={`container-page ${home.block} ${s.showcase}`} id="about" aria-labelledby="why-title">
-    <div className={s.lead}>
-      <div className={home.label}>Why choose ALS?</div>
+    <div className={home.label}>Why choose ALS?</div>
+    <div className={home.heading}>
       <h2 id="why-title">A clearer path from learning <em>to preparation.</em></h2>
       <p>Keep your laboratory science learning connected, from the subjects you study to the practice you complete.</p>
     </div>

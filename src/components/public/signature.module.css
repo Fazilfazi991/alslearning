@@ -77,13 +77,12 @@
   .browse button:last-child::before { content:"Next" }
 }
 /* Editorial introduction and a local, synthetic Student Portal */
-.lead,.workspace { display:grid; align-items:center; gap:6% }
-.lead { grid-template-columns:57% 37%; align-items:end }
+.workspace { display:grid; align-items:center; gap:6% }
 .showcase p { color:#635966; font-size:16px; line-height:1.75 }
-.workspace { margin-top:64px; grid-template-columns:32% 62%; position:relative; isolation:isolate }
-.workspace::before { content:""; position:absolute; z-index:-1; inset:-18px 2% 1% 36%; background:#f6e5ef; border-radius:24px; transform:rotate(-2deg) }
+.workspace { margin-top:48px; grid-template-columns:34% 60%; position:relative; isolation:isolate }
+.workspace::before { content:""; position:absolute; z-index:-1; inset:-12px 2% 1% 38%; background:#f6e5ef; border-radius:24px; transform:rotate(-2deg) }
 .editorial>div:first-child { margin-bottom:12px }
-.explanation { margin:22px 0 12px; padding-top:24px; border-top:1px solid #e5d5df; min-height:240px }
+.explanation { margin:22px 0 12px; padding-top:24px; border-top:1px solid #e5d5df; min-height:198px }
 .explanation span { font-size:13px; color:var(--berry); font-weight:800; letter-spacing:.1em }
 .explanation h3 { font-size:clamp(24px,2.3vw,36px); line-height:1.15; letter-spacing:-.035em; margin:12px 0 }
 .device { border:1px solid #e5d8e0; border-radius:20px; background:#faf9fc; box-shadow:0 22px 50px -26px #311a3450; overflow:hidden; color:var(--ink); min-width:0 }
@@ -118,8 +117,7 @@
   .explanation { grid-column:2; grid-row:1/4; margin:0; padding:0; min-height:190px; border:none }
 }
 @media(max-width:700px) {
-  .lead,.editorial { display:block }
-  .lead p { margin-top:18px }
+  .editorial { display:block }
   .explanation { margin-top:18px; min-height:0 }
   .editorial>a { margin-top:8px }
   .bar { padding:12px; font-size:14px; gap:6px }
@@ -153,8 +151,8 @@
   .content,.note,.explanation { animation:slideOpen 400ms var(--ease) }
   .progress span { animation:fill 720ms var(--ease) }
   @supports(animation-timeline:view()) {
-    .plate { animation:develop linear both; animation-timeline:view(); animation-range:entry 0% entry 34% }
-    .device { animation:slideOpen linear both; animation-timeline:view(); animation-range:entry 0% entry 42% }
+    .field { animation:develop linear; animation-timeline:view(); animation-range:entry 0% entry 34% }
+    .device { animation:slideOpen linear; animation-timeline:view(); animation-range:entry 0% entry 42% }
   }
 }
 @media(hover:hover) and (pointer:fine) {

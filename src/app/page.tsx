@@ -36,7 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const preview = unavailable && process.env.VERCEL_ENV === "preview" &&
     process.env.VERCEL_GIT_COMMIT_REF === "design/als-final-polish";
   if (preview) {
-    programs = ["DHS Long Term", "DME Long Term", "MSc MLT Entrance", "CRE Crash Course"]
+    programs = ["DHS LONG TERM 2026-27", "DME Long Term", "MSc MLT Entrance", "CRE Crash Course"]
       .map((name, i) => ({ name, id: "preview-" + i }));
   }
 
@@ -51,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <p>Learn with purpose through focused programs, subject resources, guided study and exam practice at ALS.</p>
             <div className={styles.actions}>
               <a href="#enquire" className={styles.primaryLink}>Enquire now <ArrowRight size={18} /></a>
-              <a href="#courses" className={styles.textLink}>Explore programs <ArrowUpRight size={17} /></a>
+              <a href="/register" className={styles.textLink}>Register now <ArrowUpRight size={17} /></a>
             </div>
             <div className={styles.trust}><span><Check /> Guided learning</span><span><Check /> Practice-led preparation</span></div>
           </div>
@@ -83,7 +83,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         {programs.length ? <ProgramRail>
           {programs.map((program, index) => <article key={program.id} className={styles.program}>
             <div className={styles.programImage}>
-              <Image src={programImage(program.name)} alt="" fill sizes="(max-width: 700px) 86vw, (max-width: 1000px) 65vw, 46vw" />
+              <Image src={programImage(program.name)} alt="" fill sizes="(max-width: 700px) 90vw, (max-width: 1440px) 45vw, 628px" />
               <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             </div>
             <h3>{program.name}</h3>
@@ -145,7 +145,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     <footer className={styles.footer}>
       <div className="container-page">
         <div className={styles.footerInner}>
-          <div><ALSLogo /><p>Academy for Laboratory Science</p></div>
+          <div><ALSLogo /><a href="mailto:academyforlaboratoryscience@gmail.com">academyforlaboratoryscience@gmail.com</a></div>
           <nav aria-label="Footer navigation" className={styles.footerLinks}>
             <div><strong>Explore</strong><a href="#courses">Programs</a><a href="#laboratory">Laboratory viewer</a><a href="#about">Why ALS</a></div>
             <div><strong>Student life</strong><a href="#how-it-works">How it works</a><a href="#student-stories">Student stories</a><a href="#faq">FAQs</a></div>
