@@ -1,0 +1,16 @@
+.sidebar.sidebar, .mobile.mobile {
+  background-color: color-mix(in srgb, var(--berry) 7%, white);
+  border-color: color-mix(in srgb, var(--berry) 18%, white);
+}
+.sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--berry) 25%, white) transparent;
+}
+.sidebar::-webkit-scrollbar { width: 5px; }
+.sidebar::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--berry) 25%, white);
+  border-radius: 999px;
+}
+.sidebar a[aria-current="page"], .mobile a[aria-current="page"] {
+  background-color: color-mix(in srgb, var(--berry) 15%, white);
+}
