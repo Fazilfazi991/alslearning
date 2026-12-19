@@ -11,8 +11,8 @@ const groups = [
   { label: "Overview", items: [{ href: "/admin", label: "Dashboard", Icon: Home }] },
   { label: "Admissions", items: [
     { href: "/admin/enquiries", label: "Enquiries", Icon: MessageSquare },
-    { href: "/admin/students", label: "Students", Icon: Users },
     { href: "/admin/registrations", label: "Registrations", Icon: ClipboardCheck },
+    { href: "/admin/students", label: "Students", Icon: Users },
   ] },
   { label: "Academic Management", items: [
     { href: "/admin/academic", label: "Programmes & Batches", Icon: LibraryBig },
@@ -38,7 +38,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { dialog.current?.close(); }, [path]);
   const navigation = (mobile = false) => groups.map(group => <div key={group.label} className="mt-4 first:mt-0">
     <p className="mb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-brand">{group.label}</p>
-    <div className="space-y-0">{group.items.map(({ href, label, Icon }) => <Link key={href} href={href} onClick={() => { if (mobile) dialog.current?.close(); }} aria-current={isActive(path, href) ? "page" : undefined} className={`flex min-h-11 lg:min-h-9 items-center gap-3 rounded-lg px-3 text-sm font-semibold ${isActive(path, href) ? "bg-brand/10 text-brand" : "text-[#51424a] hover:bg-brand/5 hover:text-brand"}`}><Icon size={18} aria-hidden="true"/>{label}</Link>)}</div>
+    <div className="space-y-0">{group.items.map(({ href, label, Icon }) => <Link key={href} href={href} onClick={() => { if (mobile) dialog.current?.close(); }} aria-current={isActive(path, href) ? "page" : undefined} className={`flex min-h-11 lg:min-h-9 items-center gap-2 rounded-lg px-2 text-[13px] font-semibold ${isActive(path, href) ? "bg-brand/10 text-brand" : "text-[#51424a] hover:bg-brand/5 hover:text-brand"}`}><Icon size={18} aria-hidden="true"/>{label}</Link>)}</div>
   </div>);
   return <div data-admin-shell className="min-h-screen bg-[#faf8ff] pb-20 lg:pb-0">
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-line bg-[#faf8ff] p-4 lg:flex"><ALSLogo/><nav className="mt-5 pb-4" aria-label="Admin navigation">{navigation()}</nav></aside>
