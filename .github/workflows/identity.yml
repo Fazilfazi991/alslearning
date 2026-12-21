@@ -1,0 +1,22 @@
+name: ALS isolated worker policy
+on:
+  push:
+    branches: [als-worker-auth-680b755]
+permissions:
+  contents: read
+jobs:
+  worker-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify exact public source
+        run: |
+          set -eu
+          git init -q
+          git fetch --depth=1 https://github.com/Fazilfazi991/alslearning.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test policy.test.mjs
+          grep -Eq '^[0-9a-f]{64}$' bundle.sha256
+          sha256sum entry.mjs build.mjs bundle.sha256 api/identity.js verify.mjs package.json package-lock.json vercel.json

@@ -1,0 +1,17 @@
+{
+  "name": "als-worker-identity",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@vercel/oidc": "6.0.6",
+    "jose": "6.3.1",
+    "postgres": "3.4.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2",
+    "server-only": "0.0.1"
+  }
+}
